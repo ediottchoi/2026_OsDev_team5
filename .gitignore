@@ -1,0 +1,11 @@
+.env
+settings.local.json
+local.properties
+.gradle/
+build/
+.venv/
+__pycache__/
+data/
+*.csv
+*.sqlite*
+*.db*

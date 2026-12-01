@@ -1,0 +1,404 @@
+import json
+import logging
+import math
+import statistics
+import shutil
+import threading
+import time
+from collections import defaultdict
+from contextlib import asynccontextmanager, closing
+from datetime import datetime
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from graph import Graph, within_boundary
+from analysis_tools import backup
+from calibration import feature_row, hourly_readings, load_models, predict
+from weather import sync_weather
+from sensors import KST, ROOT, PublicAPI, database, sensor_id, settings
+
+log = logging.getLogger(__name__)
+
+def iso(timestamp):
+    return datetime.fromtimestamp(timestamp, KST).isoformat()
+
+def datasets(db, now):
+    rows = db.execute("""SELECT sensor,mode,timestamp,temp,co2 FROM reading
+                         WHERE timestamp >= ? AND timestamp <= ? ORDER BY sensor,timestamp""",
+                      (now-1860,now))
+    values = defaultdict(list)
+    last = {}
+    for sensor, mode, stamp, temp, co2 in rows:
+        if co2 is not None and not 400 <= co2 <= 60000:
+            co2 = None
+        if temp is not None and -40 <= temp <= 60 and not (temp == 0 and sensor in {"sensor 31","sensor 32"}):
+            previous = last.get(sensor)
+            if not previous or stamp-previous[0]>60 or abs(temp-previous[1])<=5:
+                last[sensor] = stamp,temp
+                values[sensor].append((stamp,temp))
+    return values
+
+def walking_times(db, graph, mapped, positions, now):
+    from graph import distance
+    by_sensor = {sensor:edge for edge,sensors in mapped.items() for sensor in sensors}
+    def distances(sensor):
+        edge=by_sensor[sensor]
+        a,b,length=graph.edges[edge]
+        point=positions[sensor][:2]
+        origin,target=graph.nodes[a],graph.nodes[b]
+        fraction=max(0,min(1,(distance(point,origin)**2+length**2-distance(point,target)**2)/(2*length**2)))
+        return {a:length*fraction,b:length*(1-fraction)}
+    projections={sensor:distances(sensor) for sensor in by_sensor}
+    groups=defaultdict(list)
+    for sender,sensor,stamp,rssi in db.execute("""SELECT sender,sensor,timestamp,rssi FROM reading
+            WHERE mode='mobile' AND timestamp>=? AND timestamp<=? AND sender IS NOT NULL
+            ORDER BY sender,timestamp DESC""",(now-86400,now)):
+        if sender=="sensor":
+            continue
+        group=groups[sender]
+        if group and group[-1][0]==sensor and group[-1][1]-stamp<60:
+            if (rssi or -999)>(group[-1][2] or -999):
+                group[-1]=(sensor,stamp,rssi)
+        else:
+            group.append((sensor,stamp,rssi))
+    observations=defaultdict(list)
+    for events in groups.values():
+        for (later,end,_),(earlier,start,_) in zip(events,events[1:]):
+            if earlier==later or not 0<end-start<=600 or not {earlier,later}<=by_sensor.keys():
+                continue
+            first,second=by_sensor[earlier],by_sensor[later]
+            p,q=projections[earlier],projections[later]
+            if first==second:
+                node=graph.edges[first][0]
+                span=abs(p[node]-q[node])
+            else:
+                junction=p.keys() & q.keys()
+                if len(junction)!=1:
+                    continue
+                node=next(iter(junction))
+                span=p[node]+q[node]
+            if span<1:
+                continue
+            seconds_per_m=(end-start)/span
+            for edge in {first,second}:
+                length=graph.edges[edge][2]
+                observations[edge].append((end,max(length/1.8,length*seconds_per_m)))
+    result={}
+    for edge,values in observations.items():
+        latest=[v for _,v in sorted(values,reverse=True)[:20]]
+        median=statistics.median(latest)
+        result[edge]=statistics.median(v for v in latest if v<=3*median)
+    return result
+
+def refresh(graph):
+    now = time.time()
+    cfg = settings()
+    models = load_models(cfg)
+    with closing(database()) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS weather (timestamp REAL PRIMARY KEY, temp REAL NOT NULL)")
+        db.execute("""CREATE TABLE IF NOT EXISTS segment_cost(edge TEXT PRIMARY KEY, payload TEXT NOT NULL)""")
+        weather = db.execute("SELECT temp FROM weather WHERE timestamp<=? AND timestamp>? ORDER BY timestamp DESC LIMIT 1",
+                             (now,now-7200)).fetchone()
+        directly = datasets(db,now)
+        sensor_rows = db.execute("""SELECT sensor,mode,timestamp,lat,lon,fresh
+              FROM installation ORDER BY sensor,timestamp DESC,mode""").fetchall()
+        reported_coordinates = defaultdict(set)
+        for sensor,_,_,lat,lon,_ in sensor_rows:
+            reported_coordinates[sensor].add((lat,lon))
+        positions = {}
+        mapped = defaultdict(list)
+        for sensor, mode, stamp, lat, lon, fresh in sensor_rows:
+            if sensor in positions:
+                continue
+            positions[sensor] = (lat,lon,stamp,fresh)
+            if len(reported_coordinates[sensor]) != 1:
+                log.warning("Conflicting installation coordinates for %s",sensor)
+                continue
+            edge = graph.nearest_edge((lat,lon))
+            if edge:
+                mapped[edge].append(sensor)
+        walking = walking_times(db,graph,mapped,positions,now)
+        db.execute("""CREATE TABLE IF NOT EXISTS processed_reading(
+            sensor TEXT NOT NULL, timestamp REAL NOT NULL, temp REAL NOT NULL,
+            data_type TEXT NOT NULL, model_version TEXT NOT NULL,
+            PRIMARY KEY(sensor,timestamp,data_type,model_version)) WITHOUT ROWID""")
+        costs = {}
+        for edge, (_,_,length) in graph.edges.items():
+            observations = []
+            for sensor in mapped[edge]:
+                recent = directly.get(sensor,[])
+                if recent and now-recent[-1][0]<=1800:
+                    updated = recent[-1][0]
+                    avg = statistics.mean(t for stamp,t in recent if stamp>=updated-300)
+                    model = models.get(sensor)
+                    corrected = None
+                    if model:
+                        hour = int(updated//3600)*3600
+                        hours = hourly_readings(db,hour-3600,updated+0.0001,sensor).get(sensor,{})
+                        corrected = predict(model,feature_row(hours,hour))
+                    applied = corrected is not None
+                    if applied:
+                        avg = corrected
+                    db.execute("""INSERT INTO processed_reading VALUES (?,?,?,?,?)
+                        ON CONFLICT(sensor,timestamp,data_type,model_version)
+                        DO UPDATE SET temp=excluded.temp""",
+                               (sensor,updated,avg,"corrected" if applied else "measured",
+                                model["version"] if applied else "moving-average-v1"))
+                    observations.append((avg,updated,applied))
+            if observations:
+                temp = statistics.mean(row[0] for row in observations)
+                kind = "corrected" if any(row[2] for row in observations) else "measured"
+                updated = max(row[1] for row in observations)
+            else:
+                temp = weather[0] if weather else None
+                kind, updated = "estimated",now
+                if temp is not None and mapped[edge]:
+                    offsets = [offset(db,sensor,now) for sensor in mapped[edge]]
+                    offsets = [value for value in offsets if value is not None]
+                    if offsets:
+                        temp += statistics.mean(offsets)
+            low, cool, warm, high = cfg.get("comfort_thresholds",[0,5,28,33])
+            level = ("uncomfortable" if temp is not None and (temp<=low or temp>=high)
+                     else "caution" if temp is not None and (temp<cool or temp>warm)
+                     else "comfortable" if temp is not None else None)
+            multiplier, score = {"uncomfortable":(2.5,40),"caution":(1.5,67),
+                                  "comfortable":(1,100),None:(1,None)}[level]
+            walk = walking.get(edge,length/1.3)
+            costs[edge] = dict(segment_id=edge,temperature=temp,data_type=kind,
+                               updated_at=iso(updated),walking_time_sec=walk,
+                               comfort_level=level,comfort_score=score,weight=walk*multiplier)
+        db.executemany("INSERT OR REPLACE INTO segment_cost VALUES (?,?)",
+                       ((key,json.dumps(value)) for key,value in costs.items()))
+    return costs,positions,mapped
+
+def offset(db, sensor, now):
+    # Match each observation to its containing KST hour, then weight hours equally.
+    pairs = db.execute("""SELECT w.timestamp,avg(r.temp)-w.temp FROM reading r
+        JOIN weather w ON w.timestamp=CAST(r.timestamp/3600 AS INTEGER)*3600
+        WHERE r.sensor=? AND r.mode='direct' AND r.timestamp<? AND r.temp BETWEEN -40 AND 60
+        AND NOT (r.sensor IN ('sensor 31','sensor 32') AND r.temp=0)
+        GROUP BY w.timestamp""",(sensor,now)).fetchall()
+    target = datetime.fromtimestamp(now,KST)
+    matching = [(datetime.fromtimestamp(t,KST),v) for t,v in pairs]
+    matching = [(dt,v) for dt,v in matching if dt.hour==target.hour and
+                (dt.weekday()>=5)==(target.weekday()>=5)]
+    if len({dt.date() for dt,_ in matching})>=5:
+        return statistics.mean(v for _,v in matching)
+    recent = [v for t,v in pairs if now-7*86400<=t]
+    return statistics.median(recent) if recent else None
+
+def sync(stop):
+    api = PublicAPI()
+    while not stop.is_set():
+        try:
+            with closing(database()) as db:
+                api.latest(db)
+                if api.key:
+                    now = time.time()
+                    for (sensor,) in db.execute("SELECT DISTINCT sensor FROM installation").fetchall():
+                        if stop.is_set():
+                            return
+                        last = db.execute("SELECT synced_until FROM sync_state WHERE sensor=?",(sensor,)).fetchone()
+                        start = max(now-7*86400,last[0]) if last else now-300
+                        if start<now:
+                            api.history(db,sensor,start,now)
+                            with db:
+                                db.execute("INSERT OR REPLACE INTO sync_state VALUES (?,?)",(sensor,now))
+        except Exception:
+            log.exception("Sensor synchronization failed")
+        stop.wait(300)
+
+def costs_worker(app,stop):
+    while not stop.is_set():
+        started = time.monotonic()
+        try:
+            app.state.snapshot = refresh(app.state.graph)
+        except Exception:
+            log.exception("Could not refresh segment costs")
+        stop.wait(max(0,60-time.monotonic()+started))
+
+def daily_operations(app,stop,path):
+    last_day = None
+    while not stop.is_set():
+        day = datetime.now(KST).date().isoformat()
+        if day!=last_day:
+            try:
+                cfg = settings()
+                with closing(database()) as db:
+                    known = [s for (s,) in db.execute("SELECT DISTINCT sensor FROM reading")]
+                    location = ROOT/cfg.get("backup_directory","data/backups")/day
+                    backup(db,location/"campus.sqlite3")
+                    if path.exists():
+                        shutil.copyfile(path,location/"graph.json")
+                    (location/"calibration.json").write_text(
+                        json.dumps(load_models(cfg),indent=2),encoding="utf-8")
+                for sensor in known:
+                    for day_type in ("weekday","weekend"):
+                        if stop.is_set():
+                            return
+                        app.state.trends[(sensor,day_type)]=trend_data(sensor,day_type)
+                last_day=day
+            except Exception:
+                log.exception("Daily backup or trend calculation failed")
+        stop.wait(3600)
+
+@asynccontextmanager
+async def lifecycle(app):
+    cfg = settings()
+    path = ROOT/cfg.get("graph","osm/gaesin.json")
+    stop = threading.Event()
+    app.state.graph = Graph(json.loads(path.read_text(encoding="utf-8-sig"))) if path.exists() else None
+    boundary = ROOT/cfg.get("boundary","osm/boundary.geojson")
+    app.state.boundary = json.loads(boundary.read_text(encoding="utf-8-sig")) if boundary.exists() else None
+    app.state.snapshot = None
+    app.state.astar = False
+    app.state.trends = {}
+    if app.state.graph:
+        app.state.snapshot = refresh(app.state.graph)
+        weights = {k:v["weight"] for k,v in app.state.snapshot[0].items()}
+        benchmark = app.state.graph.benchmark(weights)
+        app.state.astar = benchmark["use_astar"]
+        log.info("Routing comparison %s",benchmark)
+        threading.Thread(target=costs_worker,args=(app,stop),daemon=True).start()
+    if cfg.get("kma_api_key"):
+        threading.Thread(target=sync_weather,args=(stop,cfg["kma_api_key"]),daemon=True).start()
+    if cfg.get("daily_operations", True):
+        threading.Thread(target=daily_operations,args=(app,stop,path),daemon=True).start()
+    if cfg.get("sync",True) and cfg.get("sensor_api"):
+        threading.Thread(target=sync,args=(stop,),daemon=True).start()
+    try:
+        yield
+    finally:
+        stop.set()
+
+app = FastAPI(lifespan=lifecycle)
+
+def ok(data, message="success"):
+    return dict(status="OK",message=message,data=data)
+
+@app.exception_handler(HTTPException)
+async def http_error(request,error):
+    return JSONResponse(dict(status="ERROR",message=error.detail,data=None),error.status_code)
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request,error):
+    return JSONResponse(dict(status="ERROR",message="요청 형식을 확인하세요.",data=None),422)
+
+class Point(BaseModel):
+    latitude: float = Field(ge=-90,le=90)
+    longitude: float = Field(ge=-180,le=180)
+
+class RouteRequest(BaseModel):
+    start: Point
+    destination: Point
+
+@app.get("/health")
+def health():
+    return ok({"graph_ready":app.state.graph is not None})
+
+@app.get("/api/v1/sensors/latest")
+def latest():
+    with closing(database()) as db:
+        rows = db.execute("""SELECT i.sensor,i.lat,i.lon,i.timestamp,i.fresh,r.temp,r.co2
+          FROM installation i LEFT JOIN reading r ON i.sensor=r.sensor AND i.mode=r.mode
+          AND i.timestamp=r.timestamp ORDER BY i.sensor,i.timestamp DESC,i.mode""")
+        result = {}
+        coordinates = defaultdict(set)
+        now = time.time()
+        for sensor,lat,lon,ts,fresh,temp,co2 in rows:
+            coordinates[sensor].add((lat,lon))
+            result.setdefault(sensor,dict(sensor_id=sensor,latitude=lat,longitude=lon,
+               measured_at=iso(ts),fresh=bool(fresh and now-ts<3600),
+               temperature=temp,co2=co2,co2_type=settings().get("co2_types",{}).get(sensor,"unknown"),
+               data_type="measured",status="maintenance" if now-ts>=3600 else "active"))
+        ambiguous = sorted(sensor for sensor,coords in coordinates.items() if len(coords)>1)
+        return ok({"sensors":[record for sensor,record in result.items() if sensor not in ambiguous],
+                   "coordinate_issues":ambiguous})
+
+@app.get("/api/v1/sensors/{sensor}/trend")
+def trend(sensor,day_type="weekday"):
+    if day_type not in {"weekday","weekend"}:
+        raise HTTPException(400,"요일 값을 확인하세요.")
+    try:
+        sensor = sensor_id(sensor)
+    except ValueError as error:
+        raise HTTPException(404,str(error))
+    key = sensor,day_type
+    if key not in app.state.trends:
+        app.state.trends[key] = trend_data(sensor,day_type)
+    return app.state.trends[key]
+
+def trend_data(sensor,day_type):
+    with closing(database()) as db:
+        rows = db.execute("SELECT timestamp,temp,co2 FROM reading WHERE sensor=?",(sensor,))
+        hours = defaultdict(lambda:([],[]))
+        dates = set()
+        for stamp,temp,co2 in rows:
+            dt = datetime.fromtimestamp(stamp,KST)
+            if (dt.weekday()>=5)!=(day_type=="weekend"):
+                continue
+            temps,co2s = hours[dt.hour]
+            if temp is not None and -40<=temp<=60 and not (temp==0 and sensor in {"sensor 31","sensor 32"}):
+                temps.append(temp)
+                dates.add(dt.date())
+            if co2 is not None and 400<=co2<=60000:
+                co2s.append(co2)
+                dates.add(dt.date())
+    valid = len(dates)>=5
+    stats = [dict(hour=h,temperature_mean=statistics.mean(t) if t else None,
+                  temperature_std=statistics.pstdev(t) if t else None,
+                  co2_mean=statistics.mean(c) if c else None,co2_std=statistics.pstdev(c) if c else None,
+                  sample_count=max(len(t),len(c))) for h,(t,c) in sorted(hours.items())] if valid else []
+    return ok(dict(sensor_id=sensor,day_type=day_type,valid=valid,observed_days=len(dates),hours=stats,
+                   co2_type=settings().get("co2_types",{}).get(sensor,"unknown")))
+
+@app.post("/api/v1/routes/recommend")
+def recommend(request: RouteRequest):
+    graph,snapshot = app.state.graph,app.state.snapshot
+    if not graph or not snapshot:
+        raise HTTPException(503,"개신캠퍼스 보행 그래프와 구간 비용이 필요합니다.")
+    costs,_,mapped = snapshot
+    bounds = settings().get("bounds",[36.6225972,127.4499818,36.6337319,127.4634806])
+    points = [(p.latitude,p.longitude) for p in (request.start,request.destination)]
+    if bounds and any(not (bounds[0]<=lat<=bounds[2] and bounds[1]<=lon<=bounds[3]) for lat,lon in points):
+        raise HTTPException(400,"캠퍼스 설정 범위 밖입니다.")
+    try:
+        a,b = map(graph.snap,points)
+    except ValueError as error:
+        raise HTTPException(400,str(error))
+    if a==b:
+        raise HTTPException(400,"출발과 도착이 같은 보행로 정점입니다.")
+    distance = {k:e[2] for k,e in graph.edges.items()}
+    shortest = graph.path(a,b,distance)
+    if shortest is None:
+        raise HTTPException(404,"OSM 보행로가 연결되어 있지 않습니다.")
+    comfort = graph.path(a,b,{key:value["weight"] for key,value in costs.items()},app.state.astar)
+    def route(path,kind):
+        nodes,edges,_,_ = path
+        return dict(route_id=str(uuid4()),route_type=kind,distance_m=round(sum(distance[e] for e in edges)),
+                    estimated_time_sec=round(sum(costs[e]["walking_time_sec"] for e in edges)),
+                    geometry=dict(type="LineString",coordinates=[list(reversed(graph.nodes[n])) for n in nodes]),
+                    segment_ids=edges,sensor_ids=list(dict.fromkeys(s for e in edges for s in mapped.get(e,()))),
+                    segments=[costs[e] for e in edges])
+    first,second = route(shortest,"shortest"),route(comfort,"comfortable")
+    delta = second["estimated_time_sec"]-first["estimated_time_sec"]
+    if shortest[1]==comfort[1] or delta>max(300,first["estimated_time_sec"]*.3):
+        reason = "두 경로가 같습니다." if shortest[1]==comfort[1] else "쾌적 경로의 추가 시간이 허용 범위를 초과합니다."
+        return ok(dict(routes=[first],comparison=None),reason)
+    avoided = [e for e in shortest[1] if e not in comfort[1] and costs[e]["comfort_level"]=="uncomfortable"]
+    return ok(dict(routes=[first,second],comparison=dict(additional_time_sec=delta,
+        additional_distance_m=second["distance_m"]-first["distance_m"],
+        avoided_uncomfortable_segments=len(avoided),avoided_segment_ids=avoided)))
+
+
+
+
+
+
+
+
+
