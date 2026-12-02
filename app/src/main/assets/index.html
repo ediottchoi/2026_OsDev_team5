@@ -2,56 +2,362 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>캠퍼스 쾌적 경로</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+<script src="campus-boundary.js" defer></script>
 <script src="campus-buildings.js" defer></script>
 <script src="ui.js" defer></script>
+<script src="nav.js" defer></script>
+<script src="settings.js" defer></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:#172a25;background:#f7faf7}
-header,section{padding:12px 16px}header{background:#123b31;color:white}h1{font-size:22px;margin:0 0 4px}
-input,button,select{font:inherit;padding:8px;border:1px solid #9aafa5;border-radius:8px}
-button{background:white;color:#123b31}button.active,#go{background:#123b31;color:white}
-#base{width:65%;min-width:145px}#map{height:47vh;background:#dce8e1}#results{display:grid;gap:6px}
-.card{padding:10px;border-left:4px solid #335dd9;background:white;border-radius:4px}
-.card.comfortable{border-color:#087f62}p{margin:5px 0}canvas{width:100%;max-width:550px}
-.card button{margin:8px 0 0;display:block}
-.building-number{border:1px solid #235392;border-radius:12px;background:#fff;color:#123d71;
-    box-shadow:0 1px 3px #17385855;text-align:center;font:700 11px/20px system-ui,sans-serif}
-.building-number:hover,.building-number:focus{background:#235392;color:#fff;z-index:1000!important}
-.building-number.selected-start{background:#123b31;border-color:#123b31;color:white}
-.building-number.selected-destination{background:#335dd9;border-color:#335dd9;color:white}
-.route-points{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;margin:8px 0 12px}
-.route-points dt{font-weight:700}.route-points dd{margin:0;overflow-wrap:anywhere}
-.map-options{padding-block:8px}
-#start,#destination,#gpsStart,#go{margin-bottom:4px}
+:root{
+    --accent:#0f8a5f;--accent-soft:#e3f5ec;--blue:#2f6fe4;--blue-soft:#e6eefc;
+    --ink:#1f2a27;--sub:#66746f;--line:#e8ecea;--surface:#fff;--canvas:#f3f5f4;
+    --ok:#1e9e6a;--wait:#e0a100;--bad:#e5483b;
+    --shadow:0 2px 6px rgba(20,40,34,.12),0 8px 24px rgba(20,40,34,.10);
+    --shadow-sm:0 1px 3px rgba(20,40,34,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* hidden 속성은 클래스의 display 값보다 항상 우선합니다(안내 배너 등이 숨김 상태에서 보이던 문제 방지). */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;font:15px/1.45 system-ui,-apple-system,"Noto Sans KR",sans-serif;
+    color:var(--ink);background:var(--canvas);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:9px 16px;background:#f1f3f2;font-weight:600}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.primary,#go{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
+input,select{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#f7f9f8;outline:none}
+input:focus,select:focus{border-color:var(--accent);background:#fff}
+p{margin:4px 0}
+.dot{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9c3bf}
+.dot.ok{background:var(--ok)}.dot.wait{background:var(--wait)}.dot.bad{background:var(--bad)}
+
+/* ── 지도 영역 ── */
+#mapArea{position:relative;flex:1;min-height:0}
+#map{position:absolute;inset:0;background:#e5ece8}
+.leaflet-control-zoom{border:0!important;border-radius:18px!important;overflow:hidden;box-shadow:var(--shadow)!important}
+.leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important;border:0!important}
+.leaflet-bottom{bottom:18px}
+.leaflet-control-attribution{border-radius:999px 0 0 999px;padding:0 8px!important}
+.leaflet-tooltip{border:0;border-radius:12px;box-shadow:var(--shadow);padding:6px 10px}
+
+/* 상단 플로팅 상태 패널 — 누르면 설정 화면 */
+.float-top{position:absolute;z-index:1000;top:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.float-top>*{pointer-events:auto}
+#topPanel{display:block;width:100%;text-align:left;padding:8px 8px 8px 10px;border-radius:999px;background:var(--surface);
+    box-shadow:var(--shadow);font-weight:400}
+#topPanel .title{display:flex;align-items:center;gap:10px}
+#topPanel .logo{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:17px}
+#topPanel .h1{flex:1;display:block;font-size:17px;font-weight:700;line-height:1.2}
+#topPanel .sub{display:block;font-size:12px;color:var(--sub);font-weight:400}
+#topPanel .gear{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+    background:#f1f3f2;font-size:17px}
+
+/* 지도 위 알약 토글 (센서 표시) */
+.pill-row{display:flex;gap:8px}
+.pill-toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--surface);
+    box-shadow:var(--shadow);font-size:13.5px;font-weight:600;cursor:pointer}
+.pill-toggle input{position:absolute;opacity:0;pointer-events:none}
+.pill-toggle:has(input:checked){background:var(--accent);color:#fff}
+.pill-toggle:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+/* 내 위치 버튼 */
+#gpsStart{position:absolute;z-index:1000;right:12px;bottom:46px;width:50px;height:50px;padding:0;border-radius:50%;
+    background:var(--surface);color:var(--blue);box-shadow:var(--shadow);font-size:22px;display:grid;place-items:center}
+#gpsStart.locating svg{animation:pulse 1s ease-in-out infinite}
+#gpsStart.following{color:#fff;background:var(--blue)}
+
+/* 내 위치 점: 건물 번호보다 위 레이어(pins pane)에 그립니다 */
+.my-location{position:relative}
+.my-location .halo{position:absolute;inset:-9px;border-radius:50%;background:rgba(47,111,228,.22);animation:halo 2s ease-out infinite}
+.my-location .core{position:absolute;inset:0;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dest-pin{border-radius:5px;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@keyframes halo{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+/* 경로를 보는 동안 건물 번호를 흐리게 해 경로와 위치 표시가 먼저 보이게 합니다 */
+#map.routes-shown .building-number{opacity:.45}
+
+/* ── 길 안내 ── */
+body.navigating .float-top{display:none}
+.nav-banner{position:absolute;z-index:1000;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:14px;
+    padding:14px 16px;border-radius:22px;background:#0f6e4d;color:#fff;box-shadow:var(--shadow)}
+.nav-banner.rerouting{background:#5b6b66}
+.nav-banner.arrived{background:var(--blue)}
+.nav-icon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);
+    font-size:30px;font-weight:800;line-height:1}
+.nav-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.nav-main{font-size:21px;font-weight:800;line-height:1.25}
+.nav-sub{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-sub:empty{display:none}
+.nav-summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 2px}
+.nav-eta b{font-size:26px;font-weight:800;color:var(--accent);margin-right:8px}
+.nav-eta span{font-size:15px;color:var(--sub);font-weight:600}
+.nav-arrive{font-size:14px;color:var(--sub);font-weight:600;white-space:nowrap}
+/* 안내 중 내 위치: 진행 방향으로 회전하는 화살표 */
+.nav-arrow{width:34px;height:34px}
+.nav-arrow svg{width:34px;height:34px;transition:transform .35s ease;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+
+/* ── 하단 시트 ── */
+#sheet{position:relative;z-index:1001;margin-top:-18px;max-height:52vh;overflow-y:auto;background:var(--surface);
+    border-radius:24px 24px 0 0;box-shadow:0 -4px 18px rgba(20,40,34,.12);padding:8px 16px 18px}
+.handle{width:40px;height:5px;border-radius:3px;background:#d5dcd9;margin:2px auto 10px}
+/* 패널 전환: 경로 설정이 내려가고 경로 결과가 올라옵니다 */
+.panel{transition:transform .26s cubic-bezier(.3,.7,.4,1),opacity .22s ease}
+.panel.out{transform:translateY(48px);opacity:0}
+.panel.in{transform:translateY(48px);opacity:0;transition:none}
+.panel-title{font-size:18px;font-weight:800}
+.planner-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.segmented.small button{padding:5px 11px;font-size:12.5px}
+
+/* 경로 설정: 입력칸 스타일 */
+.points{display:grid;gap:0;border-radius:18px;background:#f3f5f4;padding:4px}
+.point{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;
+    background:transparent;font-weight:400;border:2px solid transparent}
+.point+.point{position:relative}
+.point+.point::before{content:'';position:absolute;left:17px;top:-9px;height:14px;border-left:2px dotted #b9c3bf}
+.point.active{background:#fff;border-color:var(--accent);box-shadow:var(--shadow-sm)}
+#destination.active{border-color:var(--blue)}
+.point .dot{width:12px;height:12px}
+#start .dot{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+#destination .dot{background:var(--blue);border-radius:3px;box-shadow:0 0 0 4px var(--blue-soft)}
+.point .text{flex:1;min-width:0;display:flex;flex-direction:column}
+.point .value{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.point .value.placeholder{font-weight:400;color:var(--sub)}
+.point .hint{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.point .hint:empty{display:none}
+.point-icon{flex:none;color:var(--blue);font-size:18px}
+.point.locating .point-icon{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+#go{width:100%;margin-top:12px;padding:13px;font-size:16px}
+#status{margin:10px 2px 4px;color:var(--sub);font-size:13.5px}
+#status:empty{display:none}
+
+/* 경로 결과: 접힌 출발·도착 요약 + 경로 선택 카드 */
+.trip{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:18px;background:#f3f5f4}
+.trip-points{flex:1;min-width:0;display:grid;gap:4px;padding:0;background:transparent;border-radius:0;text-align:left;font-weight:600}
+.trip-row{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.trip .dot.start{background:var(--accent)}.trip .dot.end{background:var(--blue);border-radius:2px}
+button.ghost{background:#fff;box-shadow:var(--shadow-sm);padding:7px 14px;font-size:13.5px}
+.route-note{margin:12px 2px 6px;font-size:13.5px;color:var(--sub)}
+.route-note:empty{display:none}
+.route-options{display:grid;gap:8px}
+.route-option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:18px;
+    background:#fff;border:2px solid var(--line);font-weight:400;transition:border-color .15s,background .15s}
+.route-option .swatch{flex:none;width:6px;align-self:stretch;border-radius:3px;background:#c3cbc8}
+.route-option .body{flex:1;min-width:0}
+.route-option .time{font-size:20px;font-weight:800}
+.route-option .meta{font-size:13px;color:var(--sub)}
+.route-option .tag{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#eef1f0;color:var(--sub)}
+.route-option[aria-checked=true]{border-color:var(--route);background:color-mix(in srgb,var(--route) 7%,#fff)}
+.route-option[aria-checked=true] .swatch{background:var(--route)}
+.route-option[aria-checked=true] .tag{background:var(--route);color:#fff}
+.route-option[aria-checked=false] .time{color:#7b8783}
+button.guide{width:100%;margin-top:12px;padding:14px;font-size:16px}
+button.guide.stop{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+#trends{margin-top:14px;padding:14px;border-radius:18px;background:#f7f9f8}
+#trends select{padding:6px 12px;border-radius:999px;margin-left:6px}
+canvas{width:100%;max-width:550px}
+
+/* 건물 번호 마커 */
+.building-number{border:0;border-radius:999px;background:#fff;color:#2b4f86;box-shadow:0 1px 4px rgba(20,40,70,.35);
+    text-align:center;font:700 11px/22px system-ui,sans-serif}
+.building-number:hover,.building-number:focus{background:#2b4f86;color:#fff;z-index:1000!important}
+.building-number.selected-start{background:var(--accent);color:white}
+.building-number.selected-destination{background:var(--blue);color:white}
+
+/* ── 설정 화면 ── */
+#settings{position:fixed;inset:0;z-index:2000;background:var(--canvas);overflow-y:auto}
+#settings[hidden]{display:none}
+.sheet-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:10px 12px;
+    background:rgba(243,245,244,.92);backdrop-filter:blur(8px)}
+.sheet-bar h2{font-size:19px;margin:0;flex:1}
+.icon-btn{width:40px;height:40px;padding:0;border-radius:50%;background:transparent;font-size:22px;display:grid;place-items:center}
+.group{margin:10px 12px;padding:14px 16px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow-sm)}
+.group h3{font-size:13px;margin:0 0 10px;color:var(--sub);font-weight:700}
+.headline{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:700}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:2px}
+.row label,.row>span:first-child{flex:1}.row small{display:block;color:var(--sub);font-size:12px;margin-top:2px;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#f3f5f4;border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--sub)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.list{list-style:none;margin:4px 0 0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.list li:first-child{border-top:0}
+.list li button{padding:6px 12px;font-size:13px}
+.list li small{display:block;margin-top:1px}
+.badge{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#eef1f0;color:var(--sub)}
+.badge.sent{background:var(--accent-soft);color:#0b6b46}.badge.retry,.badge.pending{background:#fff4d6;color:#8a5a00}
+.badge.dropped,.badge.expired{background:#ffe5e2;color:#b3261e}
+.segmented{display:inline-flex;padding:3px;border-radius:999px;background:#eef1f0}
+.segmented button{padding:6px 13px;background:transparent;font-size:13.5px}
+.segmented button.active{background:#fff;color:var(--accent);box-shadow:var(--shadow-sm)}
+.switch{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;padding:0;border:0;border-radius:14px;
+    background:#c9d2ce;position:relative;transition:background .15s;cursor:pointer}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
+    box-shadow:var(--shadow-sm);transition:left .15s}
+.switch:checked{background:var(--accent)}.switch:checked::after{left:23px}
+input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--accent);margin-top:8px}
+.inline{display:flex;gap:6px;align-items:center}.inline input{min-width:0;flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2100;background:#26302d;color:#fff;
+    padding:10px 18px;border-radius:999px;font-size:13.5px;box-shadow:var(--shadow);white-space:nowrap}
 </style>
 </head>
 <body>
-<header><h1>캠퍼스 쾌적 경로</h1>충북대학교 개신캠퍼스</header>
-<section>
-<label for="base">PC 서버</label> <input id="base" type="url" placeholder="http://192.168.0.10:8000">
-<button id="connect">연결</button>
+<div id="mapArea">
+    <div id="map" aria-label="캠퍼스 지도"></div>
+    <div class="float-top">
+        <button id="topPanel" type="button" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
+            <span class="title"><span class="logo" aria-hidden="true">✿</span>
+                <span class="h1">캠퍼스 쾌적 경로<span class="sub">충북대학교 개신캠퍼스</span></span>
+                <span class="gear" aria-hidden="true">⚙</span></span>
+        </button>
+        <div class="pill-row"><label class="pill-toggle"><input id="showBuildings" type="checkbox" checked> 🏢 건물 번호</label></div>
+    </div>
+    <!-- 길 안내 배너: 다음 회전 안내 -->
+    <div id="navBanner" class="nav-banner" role="status" aria-live="polite" hidden>
+        <span id="navIcon" class="nav-icon" aria-hidden="true">↑</span>
+        <span class="nav-text"><span id="navMain" class="nav-main"></span><span id="navSub" class="nav-sub"></span></span>
+    </div>
+    <button id="gpsStart" type="button" aria-label="내 위치로 이동" title="내 위치로 이동">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/>
+            <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 1.5v3.2M12 19.3v3.2M1.5 12h3.2M19.3 12h3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+</div>
+
+<section id="sheet" aria-label="길찾기">
+    <div class="handle" aria-hidden="true"></div>
+
+    <!-- 경로 설정 패널: 출발·도착 입력 -->
+    <div id="planner" class="panel">
+        <div class="planner-head">
+            <span class="panel-title">길찾기</span>
+            <span class="segmented small" id="startMode" role="group" aria-label="출발지 설정 방식">
+                <button type="button" data-mode="gps">📍 내 위치</button><button type="button" data-mode="manual">직접 선택</button></span>
+        </div>
+        <div class="points">
+            <button id="start" class="point" type="button"><span class="dot"></span>
+                <span class="text"><span id="startName" class="value">내 위치</span><span id="startHint" class="hint"></span></span>
+                <span id="startIcon" class="point-icon" aria-hidden="true">◎</span></button>
+            <button id="destination" class="point" type="button"><span class="dot"></span>
+                <span class="text"><span id="destinationName" class="value placeholder">도착지를 지도나 건물 번호에서 선택</span></span></button>
+        </div>
+        <button id="go" disabled>경로 비교</button>
+        <p id="status" role="status"></p>
+    </div>
+
+    <!-- 경로 결과 패널: 경로 비교 후 올라옵니다 -->
+    <div id="routesPanel" class="panel" hidden>
+        <div class="trip">
+            <button id="editTrip" class="trip-points" type="button" aria-label="출발지·도착지 변경">
+                <span class="trip-row"><span class="dot start"></span><span id="tripStart"></span></span>
+                <span class="trip-row"><span class="dot end"></span><span id="tripEnd"></span></span>
+            </button>
+            <button id="editTripButton" class="ghost" type="button">변경</button>
+        </div>
+        <p id="routeNote" class="route-note"></p>
+        <div id="results" class="route-options" role="radiogroup" aria-label="경로 선택"></div>
+        <button id="startGuide" class="primary guide" type="button">이 경로로 안내 시작</button>
+    </div>
+
+    <!-- 길 안내 패널: 남은 시간·거리, 도착 예정, 종료 -->
+    <div id="navPanel" class="panel" hidden>
+        <div class="nav-summary">
+            <span class="nav-eta"><b id="navRemainTime">-</b><span id="navRemainDist"></span></span>
+            <span id="navArrive" class="nav-arrive"></span>
+        </div>
+        <p id="navNote" class="route-note"></p>
+        <button id="endGuide" class="guide stop" type="button">안내 종료</button>
+    </div>
+
+    <div id="trends" hidden>
+        <strong id="sensorName"></strong><select id="day"><option value="weekday">평일</option><option value="weekend">주말</option></select>
+        <p id="sensorMeasurement" class="muted"></p>
+        <p id="trendStatus" class="muted"></p><canvas id="chart" width="550" height="210" aria-label="센서 시간대별 평균 그래프"></canvas>
+    </div>
 </section>
-<section class="map-options"><label><input id="showSensors" type="checkbox"> 센서 표시</label></section>
-<div id="map" aria-label="캠퍼스 지도"></div>
-<section>
-<button id="start" class="active">출발지</button> <button id="destination">목적지</button>
-<button id="gpsStart">GPS로 출발지 찾기</button>
-<button id="go" disabled>경로 비교</button>
-<dl class="route-points" aria-live="polite">
-<dt>출발지</dt><dd id="startName">선택 안 함</dd>
-<dt>목적지</dt><dd id="destinationName">선택 안 함</dd>
-</dl>
-<p id="status" role="status">지도나 건물 번호를 눌러 출발지를 선택하세요.</p>
-<div id="results"></div>
-<p id="collectionStatus" role="status"></p>
-<button id="stopCollection" hidden>센서 수집 중단</button>
-</section>
-<section id="trends" hidden>
-<strong id="sensorName"></strong> <select id="day"><option value="weekday">평일</option><option value="weekend">주말</option></select>
-<p id="sensorMeasurement"></p>
-<p id="trendStatus"></p><canvas id="chart" width="550" height="210" aria-label="센서 시간대별 평균 그래프"></canvas>
-</section>
+
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="sheet-bar"><button id="closeSettings" class="icon-btn" type="button" aria-label="닫기">←</button>
+        <h2 id="settingsTitle">설정 및 상태</h2></div>
+
+    <div class="group" aria-labelledby="gMap">
+        <h3 id="gMap">지도 표시</h3>
+        <div class="row"><label for="showSensors">센서 표시<small>지도에 센서 위치를 표시하고, 누르면 시간대별 경향을 봅니다</small></label>
+            <input id="showSensors" class="switch" type="checkbox"></div>
+    </div>
+
+    <div class="group" aria-labelledby="gCollect">
+        <h3 id="gCollect">센서 수집</h3>
+        <div class="headline"><span id="sCollectDot" class="dot"></span><span id="sCollectMessage">-</span></div>
+        <p class="muted" id="sCollectDetail"></p>
+        <div class="actions"><button id="startCollection" class="primary">수집 시작</button>
+            <button id="stopCollection">수집 중단</button></div>
+    </div>
+
+    <div class="group" aria-labelledby="gUpload">
+        <h3 id="gUpload">데이터 전송</h3>
+        <div class="headline"><span id="sNetDot" class="dot"></span><span id="sNetwork">-</span></div>
+        <div class="stats">
+            <div class="stat"><b id="sPending">0</b><span>전송 대기</span></div>
+            <div class="stat"><b id="sSent">0</b><span>전송 성공</span></div>
+            <div class="stat"><b id="sFailed">0</b><span>실패(재시도)</span></div>
+        </div>
+        <p class="muted">마지막 전송 <span id="sLastSuccess">없음</span></p>
+        <p class="muted" id="sLastError" hidden></p>
+        <div class="actions"><button id="retryUploads">↻ 지금 다시 전송</button></div>
+        <h3 style="margin-top:16px">최근 수집 기록</h3>
+        <ul class="list" id="sRecent"></ul>
+    </div>
+
+    <div class="group" aria-labelledby="gNearby">
+        <h3 id="gNearby">주변 센서 신호 (최근 2분)</h3>
+        <ul class="list" id="sNearby"></ul>
+    </div>
+
+    <div class="group" aria-labelledby="gOptions">
+        <h3 id="gOptions">수집 설정</h3>
+        <div class="row"><label for="optAuto">앱 실행 시 자동 수집<small>경로 안내 없이도 주변 센서를 계속 수집합니다</small></label>
+            <input id="optAuto" class="switch" type="checkbox"></div>
+        <div class="row" style="flex-wrap:wrap"><span>검색 모드<small>빠를수록 놓치는 센서가 적지만 배터리를 더 씁니다</small></span>
+            <span class="segmented" id="optScan" role="group" aria-label="검색 모드">
+                <button type="button" data-value="low_power">절전</button><button type="button" data-value="balanced">균형</button><button type="button" data-value="low_latency">빠름</button></span></div>
+        <div class="row" style="display:block"><label for="optRssi">수집 감도 <b id="optRssiValue"></b>
+            <small>이보다 약한 신호는 저장하지 않습니다. 낮출수록 더 멀리서도 수집합니다.</small></label>
+            <input id="optRssi" type="range" step="1"></div>
+        <div class="row"><label for="optCooldown">같은 센서 재저장 간격<small>자동 수집에서 한 센서를 다시 저장하기까지</small></label>
+            <select id="optCooldown"><option value="1">1분</option><option value="5">5분</option><option value="10">10분</option>
+                <option value="30">30분</option><option value="60">60분</option></select></div>
+        <div class="row"><label for="optUpload">데이터 전송<small>끄면 기기에만 보관하고(최대 24시간) 다시 켜면 보냅니다</small></label>
+            <input id="optUpload" class="switch" type="checkbox"></div>
+    </div>
+
+    <div class="group" aria-labelledby="gAlias">
+        <h3 id="gAlias">센서 이름 매핑</h3>
+        <p class="muted">BLE 이름에 "sensor 07"처럼 번호가 있으면 자동으로 인식합니다. 그 외 이름은 여기서 센서 번호를 지정하세요.</p>
+        <ul class="list" id="aliasList"></ul>
+        <div class="inline" style="margin-top:8px"><input id="aliasName" placeholder="BLE 이름 (예: opensrc6)" aria-label="BLE 이름">
+            <input id="aliasSensor" type="number" min="1" max="34" placeholder="번호" aria-label="센서 번호" style="max-width:80px">
+            <button id="aliasAdd" class="primary">추가</button></div>
+    </div>
+
+    <div class="group" aria-labelledby="gServer">
+        <h3 id="gServer">서버</h3>
+        <label for="base" class="muted">경로 추천 서버 (PC 서버 또는 ngrok 주소)</label>
+        <div class="inline" style="margin-top:6px"><input id="base" type="url" placeholder="http://192.168.0.10:8000">
+            <button id="connect" class="primary">연결</button></div>
+        <div class="headline" style="margin-top:10px;font-size:15px"><span id="sServerDot" class="dot"></span><span id="sServer"></span></div>
+        <div class="row"><span>센서 업로드 주소<small id="sEndpoint"></small></span></div>
+        <div class="row"><span>이 기기의 송신 ID<small id="sSender"></small></span></div>
+    </div>
+    <p class="muted" style="text-align:center;margin:6px 0 28px">앱 버전 <span id="sVersion"></span></p>
+</div>
+<div id="toast" role="status" hidden></div>
 </body></html>

@@ -31,6 +31,7 @@ import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
@@ -43,6 +44,9 @@ public final class MainActivity extends Activity {
     private LocationListener locationListener;
     private Location bestLocation;
     private Runnable pendingBluetoothAction;
+    private boolean pageReady;
+    private LocationListener trackingListener;
+    private boolean trackingWanted;   // 권한 창이 떠 있는 동안 안내를 종료하면 허용 후에도 추적을 시작하지 않습니다.
     private WebView view;
 
     private final BroadcastReceiver collectionStatus = new BroadcastReceiver() {
@@ -52,10 +56,18 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         view = new WebView(this);
-        view.setOnApplyWindowInsetsListener((v, insets) -> {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+        // Android 15(targetSdk 35)부터 앱이 상태창·내비게이션 바 밑까지 그려집니다.
+        // WebView 자체의 padding은 웹 내용에 적용되지 않으므로, 감싸는 레이아웃에 시스템 바 크기만큼 여백을 줍니다.
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(android.graphics.Color.WHITE);   // 상태창 영역은 기본 상태창처럼 흰 바탕
+        root.addView(view, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
             } else {
                 v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                         insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
@@ -75,7 +87,20 @@ public final class MainActivity extends Activity {
         });
         view.addJavascriptInterface(new Transport(), "CampusServer");
         view.addJavascriptInterface(new BluetoothActions(), "CampusBluetooth");
-        setContentView(view);
+        view.addJavascriptInterface(new SettingsBridge(), "CampusSettings");
+        setContentView(root);
+        // 흰 상태창 위에서 시계·배터리 아이콘이 보이도록 어두운 아이콘을 씁니다.
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController bars = getWindow().getInsetsController();
+            if (bars != null) {
+                int dark = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                bars.setSystemBarsAppearance(dark, dark);
+            }
+        } else {
+            getWindow().setStatusBarColor(android.graphics.Color.WHITE);
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
         IntentFilter filter = new IntentFilter(RouteCollectionService.STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(collectionStatus, filter, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(collectionStatus, filter);
@@ -86,6 +111,16 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (view != null) showCollectionStatus();
+        // 블루투스·위치를 나중에 켜고 돌아온 경우 권한 요청 없이 자동 수집을 다시 시도합니다.
+        if (pageReady && hasScanPermissions() && !RouteCollectionService.running) startAmbientCollection();
+    }
+
+    /** 설정 화면이 열려 있으면 뒤로 가기로 설정 화면만 닫습니다. */
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        view.evaluateJavascript("!!(window.closeSettings && window.closeSettings())", closed -> {
+            if (!"true".equals(closed)) super.onBackPressed();
+        });
     }
 
     @Override protected void onStop() {
@@ -97,10 +132,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         cancelLocationLookup();
+        stopTrackingNow();
         unregisterReceiver(collectionStatus);
         executor.shutdownNow();
         view.removeJavascriptInterface("CampusServer");
         view.removeJavascriptInterface("CampusBluetooth");
+        view.removeJavascriptInterface("CampusSettings");
         view.destroy();
         super.onDestroy();
     }
@@ -160,6 +197,12 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 3) {
+            if (!trackingWanted) return;
+            if (hasFineLocation()) startTrackingNow();
+            else script("receiveTrackingError(" + JSONObject.quote("길 안내에는 정확한 위치 권한이 필요합니다.") + ")");
+            return;
+        }
         if (requestCode == 2) {
             if (locationLookup == 0) return;
             if (hasFineLocation()) findCurrentLocation();
@@ -176,6 +219,24 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void startAmbientCollection() {
+        if (!CollectionSettings.load(this).autoCollect) return;
+        if (RouteCollectionService.running) {
+            showCollectionStatus();
+            return;
+        }
+        withBluetooth(() -> {
+            try {
+                scanner();
+                startForegroundService(new Intent(this, RouteCollectionService.class)
+                        .setAction(RouteCollectionService.AMBIENT));
+            } catch (Exception error) {
+                bleMessage(error.getMessage() == null ? "자동 센서 수집을 시작할 수 없습니다."
+                        : "자동 수집 대기 중 · " + error.getMessage());
+            }
+        });
+    }
+
     private BluetoothLeScanner scanner() {
         BluetoothAdapter adapter = getSystemService(BluetoothManager.class).getAdapter();
         if (adapter == null || !adapter.isEnabled()) {
@@ -187,6 +248,63 @@ public final class MainActivity extends Activity {
         BluetoothLeScanner scanner = adapter.getBluetoothLeScanner();
         if (scanner == null) throw new IllegalStateException("BLE 검색을 사용할 수 없습니다.");
         return scanner;
+    }
+
+    // ───────── 길 안내용 연속 위치 추적 ─────────
+    private void startTrackingNow() {
+        stopTrackingNow();
+        LocationManager manager = getSystemService(LocationManager.class);
+        if (!manager.isLocationEnabled()) {
+            script("receiveTrackingError(" + JSONObject.quote("휴대폰 설정에서 위치 서비스를 켜 주세요.") + ")");
+            return;
+        }
+        trackingListener = new LocationListener() {
+            @Override public void onLocationChanged(Location location) {
+                if (this != trackingListener || location == null) return;
+                script("receiveTrackedLocation(" + location.getLatitude() + "," + location.getLongitude() + ","
+                        + (location.hasAccuracy() ? Math.round(location.getAccuracy()) : 30) + ","
+                        + (location.hasBearing() ? location.getBearing() : -1) + ","
+                        + (location.hasSpeed() ? location.getSpeed() : -1) + ")");
+            }
+            @Override public void onProviderEnabled(String provider) { }
+            @Override public void onProviderDisabled(String provider) { }
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+        };
+        ArrayList<String> providers = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
+            providers.add(LocationManager.FUSED_PROVIDER);
+        } else {
+            providers.add(LocationManager.GPS_PROVIDER);
+            providers.add(LocationManager.NETWORK_PROVIDER);
+        }
+        boolean requested = false;
+        for (String provider : providers) {
+            if (!manager.isProviderEnabled(provider)) continue;
+            try {
+                manager.requestLocationUpdates(provider, 1000, 0, trackingListener, Looper.getMainLooper());
+                Location last = manager.getLastKnownLocation(provider);
+                if (last != null && SystemClock.elapsedRealtimeNanos() - last.getElapsedRealtimeNanos() < 10_000_000_000L) {
+                    trackingListener.onLocationChanged(last);
+                }
+                requested = true;
+            } catch (IllegalArgumentException | SecurityException ignored) { }
+        }
+        if (!requested) {
+            stopTrackingNow();
+            script("receiveTrackingError(" + JSONObject.quote("현재 위치를 받을 수 없습니다. GPS 설정을 확인해 주세요.") + ")");
+            return;
+        }
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // 안내 중 화면 유지
+    }
+
+    private void stopTrackingNow() {
+        if (trackingListener != null) {
+            try {
+                getSystemService(LocationManager.class).removeUpdates(trackingListener);
+            } catch (SecurityException ignored) { }
+            trackingListener = null;
+        }
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private boolean hasFineLocation() {
@@ -294,6 +412,11 @@ public final class MainActivity extends Activity {
             });
         }
 
+        /** 앱을 열 때 권한 창을 겹쳐 띄우지 않도록, 위치 권한이 이미 있을 때만 출발지를 자동으로 찾습니다. */
+        @JavascriptInterface public boolean hasLocationPermission() {
+            return hasFineLocation();
+        }
+
         @JavascriptInterface public void cancelCurrentLocation() {
             runOnUiThread(MainActivity.this::cancelLocationLookup);
         }
@@ -308,10 +431,7 @@ public final class MainActivity extends Activity {
                         String sensor = ids.getString(index);
                         if (SensorAdvertisement.supports(sensor)) targets.add(sensor);
                     }
-                    if (targets.isEmpty()) {
-                        bleMessage("이 경로에는 수집 가능한 BLE 센서가 없습니다.");
-                        return;
-                    }
+                    // 경로에 매핑된 센서가 없어도 지나가는 모든 센서를 수집하므로 그대로 시작합니다.
                     scanner();
                     Intent intent = new Intent(MainActivity.this, RouteCollectionService.class);
                     intent.putStringArrayListExtra("sensors", targets);
@@ -324,6 +444,39 @@ public final class MainActivity extends Activity {
             }));
         }
 
+        /** 앱 화면이 준비되면 호출됩니다. 자동 수집이 켜져 있으면 경로 안내 없이도 센서 수집을 시작합니다. */
+        @JavascriptInterface public void startAmbient() {
+            runOnUiThread(() -> {
+                pageReady = true;
+                startAmbientCollection();
+            });
+        }
+
+        /** 길 안내 시작: 1초 간격으로 위치를 receiveTrackedLocation(위도, 경도, 오차, 방향, 속도)으로 보냅니다. */
+        @JavascriptInterface public void startTracking() {
+            runOnUiThread(() -> {
+                trackingWanted = true;
+                if (hasFineLocation()) startTrackingNow();
+                else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION}, 3);
+            });
+        }
+
+        @JavascriptInterface public void stopTracking() {
+            runOnUiThread(() -> {
+                trackingWanted = false;
+                stopTrackingNow();
+            });
+        }
+
+        /** 길 안내 종료: 경로 수집만 끝내고 자동 수집은 유지합니다. */
+        @JavascriptInterface public void endRoute() {
+            runOnUiThread(() -> {
+                if (RouteCollectionService.running && !RouteCollectionService.ambient) startService(
+                        new Intent(MainActivity.this, RouteCollectionService.class).setAction(RouteCollectionService.END_ROUTE));
+            });
+        }
+
         @JavascriptInterface public void stopRoute() {
             runOnUiThread(() -> {
                 if (RouteCollectionService.running) startService(
@@ -334,6 +487,88 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void status() {
             runOnUiThread(MainActivity.this::showCollectionStatus);
         }
+    }
+
+    /** 상단 패널·설정 화면용 브리지. 설정 값과 수집·전송 상태를 JSON으로 주고받습니다. */
+    final class SettingsBridge {
+        @JavascriptInterface public String load() {
+            try {
+                return CollectionSettings.load(MainActivity.this).toJson().toString();
+            } catch (JSONException error) {
+                return "{}";
+            }
+        }
+
+        /** 변경된 항목만 담은 JSON을 받아 저장하고 바로 적용합니다. 저장된 전체 설정을 돌려줍니다. */
+        @JavascriptInterface public String save(String changes) {
+            try {
+                CollectionSettings previous = CollectionSettings.load(MainActivity.this);
+                CollectionSettings next = CollectionSettings.fromJson(MainActivity.this, new JSONObject(changes));
+                next.save(MainActivity.this);
+                runOnUiThread(() -> apply(previous, next));
+                return next.toJson().toString();
+            } catch (JSONException error) {
+                return load();
+            }
+        }
+
+        @JavascriptInterface public String status() {
+            try {
+                JSONObject collection = new JSONObject()
+                        .put("running", RouteCollectionService.running)
+                        .put("mode", !RouteCollectionService.running ? "stopped"
+                                : RouteCollectionService.ambient ? "ambient" : "route")
+                        .put("message", RouteCollectionService.message)
+                        .put("saved", RouteCollectionService.savedCount)
+                        .put("startedAt", RouteCollectionService.startedAt)
+                        .put("permissions", hasScanPermissions());
+                return new JSONObject().put("collection", collection)
+                        .put("upload", SensorUploadQueue.get(MainActivity.this).status())
+                        .put("nearby", RouteCollectionService.nearby())
+                        .put("version", BuildConfigInfo.version(MainActivity.this)).toString();
+            } catch (JSONException error) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface public void retryUploads() {
+            SensorUploadQueue.get(MainActivity.this).retryNow();
+        }
+
+        @JavascriptInterface public void startCollection() {
+            runOnUiThread(() -> {
+                pageReady = true;
+                CollectionSettings settings = CollectionSettings.load(MainActivity.this);
+                if (!settings.autoCollect) {
+                    settings.autoCollect = true;
+                    settings.save(MainActivity.this);
+                }
+                startAmbientCollection();
+            });
+        }
+
+        @JavascriptInterface public void stopCollection() {
+            runOnUiThread(() -> {
+                if (RouteCollectionService.running) startService(new Intent(MainActivity.this,
+                        RouteCollectionService.class).setAction(RouteCollectionService.STOP));
+            });
+        }
+    }
+
+    private void apply(CollectionSettings previous, CollectionSettings next) {
+        if (!next.autoCollect) {
+            if (RouteCollectionService.running && RouteCollectionService.ambient) startService(
+                    new Intent(this, RouteCollectionService.class).setAction(RouteCollectionService.STOP));
+        } else if (!RouteCollectionService.running) {
+            startAmbientCollection();
+        } else if (RouteCollectionService.ambient && (!previous.scanMode.equals(next.scanMode)
+                || previous.rssiThreshold != next.rssiThreshold || previous.cooldownMinutes != next.cooldownMinutes
+                || !previous.aliases.equals(next.aliases))) {
+            // 검색 모드 등은 스캔을 다시 시작해야 반영됩니다.
+            startForegroundService(new Intent(this, RouteCollectionService.class)
+                    .setAction(RouteCollectionService.AMBIENT).putExtra(RouteCollectionService.EXTRA_RESTART, true));
+        }
+        if (next.upload != previous.upload) SensorUploadQueue.get(this).resume();
     }
 
     final class Transport {
