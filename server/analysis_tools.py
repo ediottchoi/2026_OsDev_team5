@@ -38,7 +38,7 @@ def evaluate(db, start, end):
                    asos_only_mae=statistics.mean(y for _,y in e)) for s,e in errors.items()}
 
 def audit(db):
-    path = ROOT/settings().get("graph","osm/gaesin.json")
+    path = ROOT/settings().get("graph","osm/gaesin-1km.json")
     graph = Graph(json.loads(path.read_text(encoding="utf-8-sig")))
     neighbors = defaultdict(set)
     for a,b,_ in graph.edges.values():

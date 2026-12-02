@@ -15,13 +15,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from graph import Graph, distance, within_boundary
+from graph import Graph, distance
 from analysis_tools import backup
 from calibration import feature_row, hourly_readings, load_models, predict
 from weather import sync_weather
-from sensors import KST, ROOT, MOBILE_ECO2_SENSORS, PublicAPI, co2_type, database, sensor_id, settings
+from sensors import KST, ROOT, PublicAPI, co2_type, database, sensor_id, settings
 
 log = logging.getLogger(__name__)
+SERVICE_CENTER = (36.62816455, 127.4567312)   # 개신캠퍼스 경계의 중심
+SERVICE_RADIUS_M = 1000
 
 def iso(timestamp):
     return datetime.fromtimestamp(timestamp, KST).isoformat()
@@ -249,7 +251,7 @@ def daily_operations(app,stop,path):
 @asynccontextmanager
 async def lifecycle(app):
     cfg = settings()
-    path = ROOT/cfg.get("graph","osm/gaesin.json")
+    path = ROOT/cfg.get("graph","osm/gaesin-1km.json")
     stop = threading.Event()
     app.state.graph = Graph(json.loads(path.read_text(encoding="utf-8-sig"))) if path.exists() else None
     boundary = ROOT/cfg.get("boundary","osm/boundary.geojson")
@@ -367,28 +369,33 @@ def recommend(request: RouteRequest):
     if not graph or not snapshot:
         raise HTTPException(503,"개신캠퍼스 보행 그래프와 구간 비용이 필요합니다.")
     costs,positions,mapped = snapshot
-    bounds = settings().get("bounds",[36.6225972,127.4499818,36.6337319,127.4634806])
+    cfg = settings()
+    # 서비스 범위: 캠퍼스 중심 반경 1km. 외부에서 캠퍼스로 들어오는 경로도 안내합니다.
+    center = tuple(cfg.get("service_center",SERVICE_CENTER))
+    radius = cfg.get("service_radius_m",SERVICE_RADIUS_M)
     points = [(p.latitude,p.longitude) for p in (request.start,request.destination)]
-    if bounds and any(not (bounds[0]<=lat<=bounds[2] and bounds[1]<=lon<=bounds[3]) for lat,lon in points):
-        raise HTTPException(400,"캠퍼스 설정 범위 밖입니다.")
+    if any(distance(center,point)>radius for point in points):
+        raise HTTPException(400,f"출발지와 도착지는 캠퍼스 반경 {radius/1000:g}km 안에서 선택해 주세요.")
     try:
-        a,b = map(graph.snap,points)
+        near = [graph.candidates(point) for point in points]
     except ValueError as error:
         raise HTTPException(400,str(error))
-    if a==b:
+    if min(near[0],key=near[0].get)==min(near[1],key=near[1].get):
         raise HTTPException(400,"출발과 도착이 같은 보행로 정점입니다.")
+    # 후보 정점까지 걷는 거리도 비용에 넣습니다: 최단은 m, 쾌적은 보행 시간(초, 1.3 m/s) 단위.
     lengths = {k:e[2] for k,e in graph.edges.items()}
-    shortest = graph.path(a,b,lengths)
+    shortest = graph.route(near[0],near[1],lengths)
     if shortest is None:
         raise HTTPException(404,"OSM 보행로가 연결되어 있지 않습니다.")
-    comfort = graph.path(a,b,{key:value["weight"] for key,value in costs.items()},app.state.astar)
+    seconds = [{node:gap/1.3 for node,gap in candidates.items()} for candidates in near]
+    comfort = graph.route(seconds[0],seconds[1],{key:value["weight"] for key,value in costs.items()},app.state.astar)
     def route(path,kind):
         nodes,edges,_,_ = path
         sensors = list(dict.fromkeys(
             sensor for node,edge in zip(nodes,edges)
             for sensor in sorted(mapped.get(edge,()), key=lambda name: distance(graph.nodes[node],positions[name][:2]))))
-        ble_sensors = [sensor for sensor in sensors if sensor in MOBILE_ECO2_SENSORS]
-        arrival = ble_sensors[-1] if ble_sensors else None
+        # 앱이 sensor 01~34 전체를 BLE로 수집하므로 경로상 마지막 센서를 도착 센서로 사용합니다.
+        arrival = sensors[-1] if sensors else None
         if arrival and distance(positions[arrival][:2], points[1]) > 50:
             arrival = None
         return dict(route_id=str(uuid4()),route_type=kind,distance_m=round(sum(lengths[e] for e in edges)),
