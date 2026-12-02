@@ -16,13 +16,24 @@ from urllib.request import Request, urlopen
 KST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent
 LOG = logging.getLogger(__name__)
+MOBILE_ECO2_SENSORS = frozenset({"sensor 07", "sensor 15", "sensor 31", "sensor 32", "sensor 33"})
+
+def co2_type(sensor, mode=None, declared=None, configured=None):
+    if declared in ("CO2", "eCO2"):
+        return declared
+    if mode == "mobile" and sensor in MOBILE_ECO2_SENSORS:
+        return "eCO2"
+    configured = configured if configured is not None else settings().get("co2_types", {})
+    value = configured.get(sensor, "unknown")
+    return value if value in ("CO2", "eCO2") else "unknown"
 
 def settings():
     path = ROOT / "settings.local.json"
     return json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {}
 
 def database():
-    path = ROOT / settings().get("database", "data/campus.sqlite3")
+    config = settings()
+    path = ROOT / config.get("database", "data/campus.sqlite3")
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=30)
     db.execute("PRAGMA journal_mode=WAL")
@@ -30,7 +41,8 @@ def database():
         CREATE TABLE IF NOT EXISTS reading (
             sensor TEXT NOT NULL, mode TEXT NOT NULL, timestamp REAL NOT NULL,
             temp REAL, co2 INTEGER, sender TEXT, rssi INTEGER,
-            source TEXT NOT NULL, PRIMARY KEY(sensor,mode,timestamp)
+            source TEXT NOT NULL, co2_type TEXT NOT NULL DEFAULT 'unknown',
+            PRIMARY KEY(sensor,mode,timestamp)
         ) WITHOUT ROWID;
         CREATE INDEX IF NOT EXISTS reading_timestamp ON reading(timestamp);
         CREATE TABLE IF NOT EXISTS installation (
@@ -42,6 +54,15 @@ def database():
             sensor TEXT PRIMARY KEY, synced_until REAL NOT NULL
         ) WITHOUT ROWID;
     """)
+    if "co2_type" not in {row[1] for row in db.execute("PRAGMA table_info(reading)")}:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if "co2_type" not in {row[1] for row in db.execute("PRAGMA table_info(reading)")}:
+                db.execute("ALTER TABLE reading ADD COLUMN co2_type TEXT NOT NULL DEFAULT 'unknown'")
+                for sensor, mode in db.execute("SELECT DISTINCT sensor, mode FROM reading").fetchall():
+                    value = co2_type(sensor, mode, configured=config.get("co2_types", {}))
+                    if value != "unknown":
+                        db.execute("UPDATE reading SET co2_type=? WHERE sensor=? AND mode=?", (value, sensor, mode))
     return db
 
 def sensor_id(raw):
@@ -68,7 +89,7 @@ def optional(value, cast):
         raise ValueError("Invalid numeric value")
     return result
 
-def row_values(row, source):
+def row_values(row, source, configured=None):
     sensor = sensor_id(row["sensor"])
     sender = row.get("sender") or None
     mode = row.get("mode")
@@ -80,16 +101,20 @@ def row_values(row, source):
         raise ValueError("Invalid mode")
     return (sensor, mode, date_time(row.get("timestamp") or row["time"]),
             optional(row.get("temp"), float), optional(row.get("co2"), int),
-            sender, optional(row.get("rssi"), int), source)
+            sender, optional(row.get("rssi"), int), source,
+            co2_type(sensor, mode, row.get("co2_type"), configured))
 
-UPSERT = """INSERT INTO reading VALUES (?,?,?,?,?,?,?,?)
+UPSERT = """INSERT INTO reading(sensor,mode,timestamp,temp,co2,sender,rssi,source,co2_type)
+VALUES (?,?,?,?,?,?,?,?,?)
 ON CONFLICT(sensor,mode,timestamp) DO UPDATE SET
 temp=excluded.temp, co2=excluded.co2, sender=excluded.sender,
-rssi=excluded.rssi, source=excluded.source
+rssi=excluded.rssi, source=excluded.source,
+co2_type=CASE WHEN excluded.co2_type='unknown' THEN reading.co2_type ELSE excluded.co2_type END
 WHERE reading.source='latest' AND excluded.source!='latest'"""
 
 def import_csv(db, path):
     accepted = 0
+    configured = settings().get("co2_types", {})
     with open(path, encoding="utf-8-sig", newline="") as file, db:
         rows = csv.DictReader(file)
         if not {"sensor", "temp", "co2"} <= set(rows.fieldnames or []) or not (
@@ -100,7 +125,7 @@ def import_csv(db, path):
         before = db.total_changes
         for row in rows:
             try:
-                batch.append(row_values(row, "csv"))
+                batch.append(row_values(row, "csv", configured))
             except (KeyError, ValueError, TypeError) as error:
                 raise ValueError(f"CSV line {rows.line_num}: {error}") from error
             accepted += 1
@@ -115,6 +140,7 @@ class PublicAPI:
         config = settings()
         self.base = (config.get("sensor_api") or "").rstrip("/")
         self.key = config.get("api_key")
+        self.co2_types = config.get("co2_types", {})
         self.last_history = -math.inf
 
     def get(self, path, params=None):
@@ -158,7 +184,7 @@ class PublicAPI:
                     lat, lon = float(row["latitude"]), float(row["longitude"])
                     if not isinstance(fresh, bool) or not (-90 <= lat <= 90 and -180 <= lon <= 180):
                         raise ValueError("Invalid coordinates or freshness")
-                    values = row_values(dict(row, timestamp=stamp, temp=row["temperature"]), "latest")
+                    values = row_values(dict(row, timestamp=stamp, temp=row["temperature"]), "latest", self.co2_types)
                 except (KeyError, TypeError, ValueError) as error:
                     LOG.warning("Skipped invalid latest record: %s", error)
                     continue
@@ -179,7 +205,7 @@ class PublicAPI:
             seen = set()
             while True:
                 page = self.get("/sensor/api/history", params)
-                values = [row_values(row, "history") for row in page["rows"]]
+                values = [row_values(row, "history", self.co2_types) for row in page["rows"]]
                 if any(row[0] != sensor or not start <= row[2] < stop for row in values):
                     raise ValueError("History response did not match requested sensor or time window")
                 with db:

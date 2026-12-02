@@ -15,11 +15,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from graph import Graph, within_boundary
+from graph import Graph, distance, within_boundary
 from analysis_tools import backup
 from calibration import feature_row, hourly_readings, load_models, predict
 from weather import sync_weather
-from sensors import KST, ROOT, PublicAPI, database, sensor_id, settings
+from sensors import KST, ROOT, MOBILE_ECO2_SENSORS, PublicAPI, co2_type, database, sensor_id, settings
 
 log = logging.getLogger(__name__)
 
@@ -203,7 +203,7 @@ def sync(stop):
                         if stop.is_set():
                             return
                         last = db.execute("SELECT synced_until FROM sync_state WHERE sensor=?",(sensor,)).fetchone()
-                        start = max(now-7*86400,last[0]) if last else now-300
+                        start = max(now-7*86400,last[0]) if last else now-7*86400
                         if start<now:
                             api.history(db,sensor,start,now)
                             with db:
@@ -303,18 +303,18 @@ def health():
 @app.get("/api/v1/sensors/latest")
 def latest():
     with closing(database()) as db:
-        rows = db.execute("""SELECT i.sensor,i.lat,i.lon,i.timestamp,i.fresh,r.temp,r.co2
+        rows = db.execute("""SELECT i.sensor,i.lat,i.lon,i.timestamp,i.fresh,r.temp,r.co2,r.co2_type
           FROM installation i LEFT JOIN reading r ON i.sensor=r.sensor AND i.mode=r.mode
           AND i.timestamp=r.timestamp ORDER BY i.sensor,i.timestamp DESC,i.mode""")
         result = {}
         coordinates = defaultdict(set)
         now = time.time()
-        for sensor,lat,lon,ts,fresh,temp,co2 in rows:
+        for sensor,lat,lon,ts,fresh,temp,co2,kind in rows:
             coordinates[sensor].add((lat,lon))
             result.setdefault(sensor,dict(sensor_id=sensor,latitude=lat,longitude=lon,
                measured_at=iso(ts),fresh=bool(fresh and now-ts<3600),
-               temperature=temp,co2=co2,co2_type=settings().get("co2_types",{}).get(sensor,"unknown"),
-               data_type="measured",status="maintenance" if now-ts>=3600 else "active"))
+               temperature=temp,co2=co2,co2_type=kind or "unknown",
+               data_type="measured",updated_at=iso(ts),status="maintenance" if now-ts>=3600 else "active"))
         ambiguous = sorted(sensor for sensor,coords in coordinates.items() if len(coords)>1)
         return ok({"sensors":[record for sensor,record in result.items() if sensor not in ambiguous],
                    "coordinate_issues":ambiguous})
@@ -334,10 +334,12 @@ def trend(sensor,day_type="weekday"):
 
 def trend_data(sensor,day_type):
     with closing(database()) as db:
-        rows = db.execute("SELECT timestamp,temp,co2 FROM reading WHERE sensor=?",(sensor,))
+        rows = db.execute("""SELECT timestamp,temp,co2,co2_type FROM reading
+            WHERE sensor=? ORDER BY timestamp DESC, mode""",(sensor,))
         hours = defaultdict(lambda:([],[]))
         dates = set()
-        for stamp,temp,co2 in rows:
+        gas_type = None
+        for stamp,temp,co2,kind in rows:
             dt = datetime.fromtimestamp(stamp,KST)
             if (dt.weekday()>=5)!=(day_type=="weekend"):
                 continue
@@ -346,22 +348,25 @@ def trend_data(sensor,day_type):
                 temps.append(temp)
                 dates.add(dt.date())
             if co2 is not None and 400<=co2<=60000:
-                co2s.append(co2)
-                dates.add(dt.date())
+                if gas_type is None:
+                    gas_type = kind
+                if gas_type == kind:
+                    co2s.append(co2)
+                    dates.add(dt.date())
     valid = len(dates)>=5
     stats = [dict(hour=h,temperature_mean=statistics.mean(t) if t else None,
                   temperature_std=statistics.pstdev(t) if t else None,
                   co2_mean=statistics.mean(c) if c else None,co2_std=statistics.pstdev(c) if c else None,
                   sample_count=max(len(t),len(c))) for h,(t,c) in sorted(hours.items())] if valid else []
     return ok(dict(sensor_id=sensor,day_type=day_type,valid=valid,observed_days=len(dates),hours=stats,
-                   co2_type=settings().get("co2_types",{}).get(sensor,"unknown")))
+                   co2_type=gas_type or co2_type(sensor)))
 
 @app.post("/api/v1/routes/recommend")
 def recommend(request: RouteRequest):
     graph,snapshot = app.state.graph,app.state.snapshot
     if not graph or not snapshot:
         raise HTTPException(503,"개신캠퍼스 보행 그래프와 구간 비용이 필요합니다.")
-    costs,_,mapped = snapshot
+    costs,positions,mapped = snapshot
     bounds = settings().get("bounds",[36.6225972,127.4499818,36.6337319,127.4634806])
     points = [(p.latitude,p.longitude) for p in (request.start,request.destination)]
     if bounds and any(not (bounds[0]<=lat<=bounds[2] and bounds[1]<=lon<=bounds[3]) for lat,lon in points):
@@ -372,17 +377,24 @@ def recommend(request: RouteRequest):
         raise HTTPException(400,str(error))
     if a==b:
         raise HTTPException(400,"출발과 도착이 같은 보행로 정점입니다.")
-    distance = {k:e[2] for k,e in graph.edges.items()}
-    shortest = graph.path(a,b,distance)
+    lengths = {k:e[2] for k,e in graph.edges.items()}
+    shortest = graph.path(a,b,lengths)
     if shortest is None:
         raise HTTPException(404,"OSM 보행로가 연결되어 있지 않습니다.")
     comfort = graph.path(a,b,{key:value["weight"] for key,value in costs.items()},app.state.astar)
     def route(path,kind):
         nodes,edges,_,_ = path
-        return dict(route_id=str(uuid4()),route_type=kind,distance_m=round(sum(distance[e] for e in edges)),
+        sensors = list(dict.fromkeys(
+            sensor for node,edge in zip(nodes,edges)
+            for sensor in sorted(mapped.get(edge,()), key=lambda name: distance(graph.nodes[node],positions[name][:2]))))
+        ble_sensors = [sensor for sensor in sensors if sensor in MOBILE_ECO2_SENSORS]
+        arrival = ble_sensors[-1] if ble_sensors else None
+        if arrival and distance(positions[arrival][:2], points[1]) > 50:
+            arrival = None
+        return dict(route_id=str(uuid4()),route_type=kind,distance_m=round(sum(lengths[e] for e in edges)),
                     estimated_time_sec=round(sum(costs[e]["walking_time_sec"] for e in edges)),
                     geometry=dict(type="LineString",coordinates=[list(reversed(graph.nodes[n])) for n in nodes]),
-                    segment_ids=edges,sensor_ids=list(dict.fromkeys(s for e in edges for s in mapped.get(e,()))),
+                    segment_ids=edges,sensor_ids=sensors,arrival_sensor_id=arrival,
                     segments=[costs[e] for e in edges])
     first,second = route(shortest,"shortest"),route(comfort,"comfortable")
     delta = second["estimated_time_sec"]-first["estimated_time_sec"]

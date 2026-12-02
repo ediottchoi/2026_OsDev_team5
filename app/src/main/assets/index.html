@@ -6,6 +6,7 @@
 <title>캠퍼스 쾌적 경로</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+<script src="campus-buildings.js" defer></script>
 <script src="ui.js" defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;color:#172a25;background:#f7faf7}
@@ -15,6 +16,16 @@ button{background:white;color:#123b31}button.active,#go{background:#123b31;color
 #base{width:65%;min-width:145px}#map{height:47vh;background:#dce8e1}#results{display:grid;gap:6px}
 .card{padding:10px;border-left:4px solid #335dd9;background:white;border-radius:4px}
 .card.comfortable{border-color:#087f62}p{margin:5px 0}canvas{width:100%;max-width:550px}
+.card button{margin:8px 0 0;display:block}
+.building-number{border:1px solid #235392;border-radius:12px;background:#fff;color:#123d71;
+    box-shadow:0 1px 3px #17385855;text-align:center;font:700 11px/20px system-ui,sans-serif}
+.building-number:hover,.building-number:focus{background:#235392;color:#fff;z-index:1000!important}
+.building-number.selected-start{background:#123b31;border-color:#123b31;color:white}
+.building-number.selected-destination{background:#335dd9;border-color:#335dd9;color:white}
+.route-points{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;margin:8px 0 12px}
+.route-points dt{font-weight:700}.route-points dd{margin:0;overflow-wrap:anywhere}
+.map-options{padding-block:8px}
+#start,#destination,#gpsStart,#go{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -23,15 +34,24 @@ button{background:white;color:#123b31}button.active,#go{background:#123b31;color
 <label for="base">PC 서버</label> <input id="base" type="url" placeholder="http://192.168.0.10:8000">
 <button id="connect">연결</button>
 </section>
+<section class="map-options"><label><input id="showSensors" type="checkbox"> 센서 표시</label></section>
 <div id="map" aria-label="캠퍼스 지도"></div>
 <section>
 <button id="start" class="active">출발지</button> <button id="destination">목적지</button>
+<button id="gpsStart">GPS로 출발지 찾기</button>
 <button id="go" disabled>경로 비교</button>
-<p id="status" role="status">지도에서 출발지를 선택하세요.</p>
+<dl class="route-points" aria-live="polite">
+<dt>출발지</dt><dd id="startName">선택 안 함</dd>
+<dt>목적지</dt><dd id="destinationName">선택 안 함</dd>
+</dl>
+<p id="status" role="status">지도나 건물 번호를 눌러 출발지를 선택하세요.</p>
 <div id="results"></div>
+<p id="collectionStatus" role="status"></p>
+<button id="stopCollection" hidden>센서 수집 중단</button>
 </section>
 <section id="trends" hidden>
 <strong id="sensorName"></strong> <select id="day"><option value="weekday">평일</option><option value="weekend">주말</option></select>
+<p id="sensorMeasurement"></p>
 <p id="trendStatus"></p><canvas id="chart" width="550" height="210" aria-label="센서 시간대별 평균 그래프"></canvas>
 </section>
 </body></html>
