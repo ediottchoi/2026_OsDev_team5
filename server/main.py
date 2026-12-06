@@ -24,6 +24,7 @@ from sensors import KST, ROOT, PublicAPI, co2_type, database, sensor_id, setting
 log = logging.getLogger(__name__)
 SERVICE_CENTER = (36.62816455, 127.4567312)   # 개신캠퍼스 경계의 중심
 SERVICE_RADIUS_M = 1000
+SENSOR_RADIUS_M = 80     # 센서 온도가 영향을 주는 반경(m). 0이면 기존처럼 가장 가까운 간선 하나에만 반영
 
 def iso(timestamp):
     return datetime.fromtimestamp(timestamp, KST).isoformat()
@@ -128,41 +129,62 @@ def refresh(graph):
             sensor TEXT NOT NULL, timestamp REAL NOT NULL, temp REAL NOT NULL,
             data_type TEXT NOT NULL, model_version TEXT NOT NULL,
             PRIMARY KEY(sensor,timestamp,data_type,model_version)) WITHOUT ROWID""")
+        # 1) 센서별 현재 온도: 30분 이내 실측(보정 모델이 있으면 보정값), 없으면 기상청 기온 + 센서 편차(추정).
+        sensor_temps = {}
+        for sensor in sorted({sensor for sensors in mapped.values() for sensor in sensors}):
+            recent = directly.get(sensor,[])
+            if recent and now-recent[-1][0]<=1800:
+                updated = recent[-1][0]
+                avg = statistics.mean(t for stamp,t in recent if stamp>=updated-300)
+                model = models.get(sensor)
+                corrected = None
+                if model:
+                    hour = int(updated//3600)*3600
+                    hours = hourly_readings(db,hour-3600,updated+0.0001,sensor).get(sensor,{})
+                    corrected = predict(model,feature_row(hours,hour))
+                applied = corrected is not None
+                if applied:
+                    avg = corrected
+                db.execute("""INSERT INTO processed_reading VALUES (?,?,?,?,?)
+                    ON CONFLICT(sensor,timestamp,data_type,model_version)
+                    DO UPDATE SET temp=excluded.temp""",
+                           (sensor,updated,avg,"corrected" if applied else "measured",
+                            model["version"] if applied else "moving-average-v1"))
+                sensor_temps[sensor] = (avg,updated,"corrected" if applied else "measured")
+            elif weather:
+                value = offset(db,sensor,now)
+                if value is not None:
+                    sensor_temps[sensor] = (weather[0]+value,now,"estimated")
+        # 2) 센서 영향 반경: 센서가 직접 붙은 간선이 아니어도 반경 안이면 거리 가중 평균(IDW)으로 온도를 퍼뜨립니다.
+        #    기상청 기온을 반경 거리의 가중치(1/R²)로 함께 섞어, 반경 경계에서 값이 끊기지 않게 합니다.
+        radius = cfg.get("sensor_radius_m",SENSOR_RADIUS_M)
+        nearby = defaultdict(list)
+        if radius > 0:
+            for sensor in sensor_temps:
+                for edge,gap in graph.edges_within(positions[sensor][:2],radius).items():
+                    nearby[edge].append((sensor,gap))
         costs = {}
         for edge, (_,_,length) in graph.edges.items():
-            observations = []
-            for sensor in mapped[edge]:
-                recent = directly.get(sensor,[])
-                if recent and now-recent[-1][0]<=1800:
-                    updated = recent[-1][0]
-                    avg = statistics.mean(t for stamp,t in recent if stamp>=updated-300)
-                    model = models.get(sensor)
-                    corrected = None
-                    if model:
-                        hour = int(updated//3600)*3600
-                        hours = hourly_readings(db,hour-3600,updated+0.0001,sensor).get(sensor,{})
-                        corrected = predict(model,feature_row(hours,hour))
-                    applied = corrected is not None
-                    if applied:
-                        avg = corrected
-                    db.execute("""INSERT INTO processed_reading VALUES (?,?,?,?,?)
-                        ON CONFLICT(sensor,timestamp,data_type,model_version)
-                        DO UPDATE SET temp=excluded.temp""",
-                               (sensor,updated,avg,"corrected" if applied else "measured",
-                                model["version"] if applied else "moving-average-v1"))
-                    observations.append((avg,updated,applied))
-            if observations:
-                temp = statistics.mean(row[0] for row in observations)
-                kind = "corrected" if any(row[2] for row in observations) else "measured"
-                updated = max(row[1] for row in observations)
+            own = [sensor_temps[s] for s in mapped[edge] if s in sensor_temps]
+            fresh = [row for row in own if row[2]!="estimated"]
+            if fresh:
+                temp = statistics.mean(row[0] for row in fresh)
+                kind = "corrected" if any(row[2]=="corrected" for row in fresh) else "measured"
+                updated, basis = max(row[1] for row in fresh), "sensor"
+            elif own:
+                temp = statistics.mean(row[0] for row in own)
+                kind, updated, basis = "estimated", now, "sensor"
+            elif nearby[edge]:
+                pairs = [(1/max(gap,10)**2, sensor_temps[s][0]) for s,gap in nearby[edge]]
+                if weather:
+                    pairs.append((1/radius**2, weather[0]))
+                temp = sum(w*t for w,t in pairs)/sum(w for w,_ in pairs)
+                kind, basis = "estimated", "nearby_sensor"
+                updated = max(sensor_temps[s][1] for s,_ in nearby[edge])
             else:
                 temp = weather[0] if weather else None
-                kind, updated = "estimated",now
-                if temp is not None and mapped[edge]:
-                    offsets = [offset(db,sensor,now) for sensor in mapped[edge]]
-                    offsets = [value for value in offsets if value is not None]
-                    if offsets:
-                        temp += statistics.mean(offsets)
+                kind, updated = "estimated", now
+                basis = "weather" if weather else None
             low, cool, warm, high = cfg.get("comfort_thresholds",[0,5,28,33])
             level = ("uncomfortable" if temp is not None and (temp<=low or temp>=high)
                      else "caution" if temp is not None and (temp<cool or temp>warm)
@@ -172,7 +194,8 @@ def refresh(graph):
             walk = walking.get(edge,length/1.3)
             costs[edge] = dict(segment_id=edge,temperature=temp,data_type=kind,
                                updated_at=iso(updated),walking_time_sec=walk,
-                               comfort_level=level,comfort_score=score,weight=walk*multiplier)
+                               comfort_level=level,comfort_score=score,weight=walk*multiplier,
+                               basis=basis)
         db.executemany("INSERT OR REPLACE INTO segment_cost VALUES (?,?)",
                        ((key,json.dumps(value)) for key,value in costs.items()))
     return costs,positions,mapped
@@ -363,6 +386,21 @@ def trend_data(sensor,day_type):
     return ok(dict(sensor_id=sensor,day_type=day_type,valid=valid,observed_days=len(dates),hours=stats,
                    co2_type=gas_type or co2_type(sensor)))
 
+LEVEL_NAMES = {"comfortable":"쾌적","caution":"주의","uncomfortable":"불쾌"}
+
+def same_route_reason(segments):
+    """쾌적 경로가 최단 경로와 같을 때, 왜 같은지 사용자에게 알려 줄 문장."""
+    if not any(s.get("basis") in ("sensor","nearby_sensor") for s in segments):
+        if any(s["temperature"] is not None for s in segments):
+            return "경로 주변에 센서 측정값이 없어 기상청 기온만으로 판단했습니다. 구간별 차이가 없어 최단 경로를 안내합니다."
+        return "기온 정보가 없어 쾌적도를 비교할 수 없습니다. 최단 경로를 안내합니다."
+    temps = [s["temperature"] for s in segments if s["temperature"] is not None]
+    levels = {s["comfort_level"] for s in segments if s["comfort_level"]}
+    if len(levels)==1:
+        return (f"경로 주변 기온이 모두 '{LEVEL_NAMES[levels.pop()]}' 수준({min(temps):.1f}~{max(temps):.1f}℃)으로 비슷해 "
+                "최단 경로가 가장 쾌적한 경로입니다.")
+    return "주변에 더 쾌적한 우회 경로가 없어 최단 경로가 가장 쾌적한 경로입니다."
+
 @app.post("/api/v1/routes/recommend")
 def recommend(request: RouteRequest):
     graph,snapshot = app.state.graph,app.state.snapshot
@@ -406,7 +444,8 @@ def recommend(request: RouteRequest):
     first,second = route(shortest,"shortest"),route(comfort,"comfortable")
     delta = second["estimated_time_sec"]-first["estimated_time_sec"]
     if shortest[1]==comfort[1] or delta>max(300,first["estimated_time_sec"]*.3):
-        reason = "두 경로가 같습니다." if shortest[1]==comfort[1] else "쾌적 경로의 추가 시간이 허용 범위를 초과합니다."
+        reason = (same_route_reason([costs[e] for e in shortest[1]]) if shortest[1]==comfort[1]
+                  else "쾌적 경로의 추가 시간이 허용 범위를 초과합니다.")
         return ok(dict(routes=[first],comparison=None),reason)
     avoided = [e for e in shortest[1] if e not in comfort[1] and costs[e]["comfort_level"]=="uncomfortable"]
     return ok(dict(routes=[first,second],comparison=dict(additional_time_sec=delta,
