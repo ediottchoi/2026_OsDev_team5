@@ -190,6 +190,7 @@
     function openSettings() {
         settings = parse(CampusSettings.load());
         renderSettings();
+        if (typeof loadScenarios === 'function') loadScenarios();   // 서버의 가상 시나리오 목록을 열 때마다 새로 받습니다.
         sheet.hidden = false;
         byId('topPanel').setAttribute('aria-expanded', 'true');
         window.refreshPanel();

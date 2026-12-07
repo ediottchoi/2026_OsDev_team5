@@ -14,10 +14,10 @@ py -3 -m venv .venv
 
 ## 2. 공용 API 키 설정
 
-`server/settings.local.json`을 UTF-8로 만들고 팀 키를 입력합니다. 최신 조회는 키가 없어도 실행됩니다. 과거 조회와 누락 복구에는 키가 필요합니다.
+`server/settings.local.json`을 UTF-8로 만들고 공용 센서 API 주소와 팀 키를 입력합니다. `sensor_api`가 없으면 센서 동기화가 시작되지 않아 센서 좌표와 측정값이 들어오지 않습니다. 최신 조회는 키가 없어도 실행됩니다. 과거 조회와 누락 복구, 보정 모델 입력에는 키가 필요합니다.
 
 ```json
-{"api_key":"발급받은 팀 키"}
+{"sensor_api":"http://203.255.81.72:10021","api_key":"발급받은 팀 키"}
 ```
 
 API에 접속할 수 없는 환경에서 오프라인 검증을 할 때는 같은 파일에 `"sync": false`를 추가합니다. 기본 DB는 `server/data/campus.sqlite3`입니다. 다른 위치를 쓰려면 같은 설정에 `database`를 추가합니다. 절대 경로를 JSON에 넣을 때는 `D:/data/campus.sqlite3`처럼 슬래시를 사용하세요. 키와 설정, CSV, DB와 WAL 파일은 Git에서 제외됩니다.
@@ -47,7 +47,7 @@ PC에서 `http://127.0.0.1:8000/health`를 열어 `graph_ready`가 `true`인지 
 
 ## 5. Android Studio와 같은 Wi-Fi의 실제 휴대폰
 
-1. Android Studio에서 `app/` 폴더를 엽니다. Gradle JDK 17과 Android SDK 35로 Sync합니다.
+1. Android Studio에서 `app/` 폴더를 엽니다. Android Gradle Plugin 9.1.1·Gradle 9.6.0을 쓰며, Android Studio 내장 JDK와 Android SDK Platform 37로 Sync합니다. 명령줄에서는 `JAVA_HOME`을 Android Studio의 `jbr` 폴더, `ANDROID_HOME`을 Android SDK 폴더로 두고 `.\gradlew.bat assembleDebug`를 실행하면 `build/outputs/apk/debug/CampusComfort-debug.apk`가 만들어집니다. 빌드 없이 설치하려면 저장소의 `CampusComfort-debug.zip`을 풀어 APK를 휴대폰에 설치합니다.
 2. 휴대폰에서 개발자 옵션과 USB 디버깅을 켠 뒤 USB로 PC에 연결하고, Android Studio에서 해당 기기를 선택해 Run을 누릅니다. 최소 버전은 Android 10입니다.
 3. Windows에서 `ipconfig`를 실행해 현재 Wi-Fi 어댑터의 IPv4 주소를 찾습니다. `192.168.0.42`라면 앱의 PC 서버에 `http://192.168.0.42:8000`을 입력합니다.
 4. 같은 Wi-Fi의 휴대폰 브라우저에서 먼저 `http://192.168.0.42:8000/health`를 확인합니다. Windows 방화벽에서 프라이빗 네트워크의 TCP 8000 접근이 가능한지 확인합니다. 학교·게스트 Wi-Fi에서 기기 간 통신이 차단되면 기기 간 통신을 허용하는 사설 Wi-Fi를 사용합니다.
@@ -60,6 +60,13 @@ PC에서 `http://127.0.0.1:8000/health`를 열어 `graph_ready`가 `true`인지 
 - **센서 표시**를 켜면 지도에서 센서 위치를 볼 수 있습니다. 센서를 누르면 서버에서 받은 최신 측정 기온·시각과 경향 그래프가 표시됩니다.
 - **경로 비교** 결과에서 **이 경로 안내 시작**을 누르면 해당 경로에 매핑된 opensrc1~5 센서를 수집합니다. 수집은 예상 시간의 1.5배가 지나거나 도착 센서를 감지하면 끝납니다. 화면이나 알림의 **센서 수집 중단**으로 종료할 수 있습니다. 알림에서 중단하려면 Android 알림 권한을 허용합니다.
 - 수집 기록은 공용 센서 API로 전송합니다. 연결이 없으면 기기에 최대 500건을 24시간 보관하고 연결이 복구되면 재시도합니다. 실습 로그로 확인된 13바이트 BLE 서비스 데이터가 지원됩니다.
+
+### 시연용 가상 시나리오
+
+- 서버의 `server/data/scenarios.csv`에 가상 기온을 두면 실측 대신 그 값으로 경로를 비교할 수 있습니다. `server/scenarios.csv.example`을 복사해 씁니다. 열은 `scenario_id,sensor_id,temperature_c`이고 센서 칸이 빈 행이 그 시나리오의 기본 기온입니다. 센서 값은 실시간 모드와 같이 센서 주변 50m(`neighbor_temperature_radius_m`) 구간까지 적용합니다.
+- 앱에서는 상단 바를 눌러 여는 **설정 및 상태** 화면 맨 아래 **시연용 온도 데이터**에서 고릅니다. 메인 화면에는 표시하지 않으며, 결과 화면에 `가상 시나리오 · 이름`이 표시되고 그 결과로는 안내를 시작할 수 없습니다. 앱을 다시 열면 실시간으로 돌아갑니다.
+- 예제의 12월 시나리오 3종은 청주 12월 평년값(1991~2020, 평균 0.6℃·최고 5.4℃·최저 -3.7℃)을 기본 기온으로 잡은 가상 값입니다. 가장 가까운 건물이 남쪽에 있는 센서는 그늘(-1.5~-3.5℃), 북쪽에 있는 센서는 양지(+0.5~+5℃), 건물에서 70m 넘게 떨어진 센서는 개활지로 가정했습니다. 실제 측정값이 아닙니다.
+- 시나리오에 쓴 센서의 좌표가 서버 DB에 있어야 합니다. `sensor_api`를 설정하고 서버를 켠 뒤 1분쯤 지나면 연결됩니다.
 
 
 ## 분석과 현장 검증
