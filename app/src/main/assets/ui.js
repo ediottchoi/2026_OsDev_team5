@@ -290,7 +290,14 @@ function renderRouteOptions(data, message) {
         results.append(card);
     });
     const c = data.comparison;
-    byId('routeNote').textContent = c ? comparisonText(c) : (message && message !== 'success' ? message : '');
+    const scenario = data.scenario;
+    const note = c ? comparisonText(c) : (message && message !== 'success' ? message : '');
+    const missing = scenario?.unmapped_sensors?.length;
+    const scenarioNote = scenario ? '가상 시나리오 · ' + scenario.id
+        + (missing ? ' · 미연결 센서 ' + missing + '대' : '') : '';
+    byId('routeNote').textContent = [scenarioNote, note].filter(Boolean).join(' | ');
+    byId('startGuide').hidden = Boolean(scenario);
+    byId('startGuide').disabled = Boolean(scenario);
 }
 async function compare() {
     const go = byId('go');
@@ -299,7 +306,9 @@ async function compare() {
     go.dataset.busy = '1';
     status.textContent = '경로를 계산하는 중입니다.';
     try {
-        const {data, message} = await api('routes/recommend', selected);
+        const scenarioId = byId('scenarioMode').value;
+        const payload = scenarioId ? {...selected, scenario_id: scenarioId} : selected;
+        const {data, message} = await api('routes/recommend', payload);
         if (revision !== pointRevision) return;
         routes = data.routes;
         drawRoutes();
@@ -433,8 +442,34 @@ function measurementText(sensor) {
     return kind + ' ' + sensor.temperature.toFixed(1) + '℃'
         + (Number.isFinite(time) ? ' · ' + readingTime.format(time) + ' (KST)' : '');
 }
+async function loadScenarios() {
+    const select = byId('scenarioMode');
+    const address = base.value;
+    try {
+        const {data} = await api('scenarios');
+        if (address !== base.value) return;
+        const previous = select.value;
+        select.replaceChildren(new Option('실시간',''),
+            ...data.scenarios.map(name => new Option('가상 · ' + name,name)));
+        select.value = data.scenarios.includes(previous) ? previous : '';
+        if (select.value !== previous) pointRevision++;
+        byId('scenarioLabel').hidden = data.scenarios.length === 0;
+    } catch (error) {
+        if (address !== base.value) return;
+        if (select.value) pointRevision++;
+        select.replaceChildren(new Option('실시간',''));
+        byId('scenarioLabel').hidden = true;
+        if (error.message.includes('CSV')) status.textContent = error.message;
+    }
+}
+byId('scenarioMode').onchange = () => {
+    pointRevision++;
+    status.textContent = selected.start && selected.destination ? '경로 비교를 눌러 주세요.' : '';
+};
+
 async function connect(announce = true) {
     if (!base.value.trim()) { setServerState('bad', '서버 주소 없음'); return; }
+    if (announce) loadScenarios();
     const request = ++sensorRequest;
     try {
         const {data} = await api('sensors/latest');
@@ -501,3 +536,4 @@ byId('go').onclick = compare;
 byId('day').onchange = () => showTrend(currentSensor);
 setupCollection();
 setup();
+

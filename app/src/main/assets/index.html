@@ -249,6 +249,9 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
             <button id="destination" class="point" type="button"><span class="dot"></span>
                 <span class="text"><span id="destinationName" class="value placeholder">도착지를 지도나 건물 번호에서 선택</span></span></button>
         </div>
+        <label for="scenarioMode" id="scenarioLabel" hidden>온도 데이터
+            <select id="scenarioMode"><option value="">실시간</option></select>
+        </label>
         <button id="go" disabled>경로 비교</button>
         <p id="status" role="status"></p>
     </div>
@@ -361,3 +364,4 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
 </div>
 <div id="toast" role="status" hidden></div>
 </body></html>
+

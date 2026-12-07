@@ -1,0 +1,5 @@
+scenario_id,sensor_id,temperature_c
+폭염 시연,,27
+폭염 시연,sensor 14,36
+폭염 시연,sensor 15,29
+폭염 시연,sensor 33,34

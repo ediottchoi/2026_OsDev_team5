@@ -586,7 +586,7 @@ public final class MainActivity extends Activity {
                             || !address.getPath().isEmpty()) {
                         throw new IllegalArgumentException();
                     }
-                    if (!path.matches("/api/v1/(routes/recommend|sensors/latest|sensors/sensor%20[0-9]{2}/trend\\?day_type=(weekday|weekend))")) {
+                    if (!path.matches("/api/v1/(routes/recommend|scenarios|sensors/latest|sensors/sensor%20[0-9]{2}/trend\\?day_type=(weekday|weekend))")) {
                         throw new IllegalArgumentException();
                     }
                     for (int attempt = 0; attempt < tries; attempt++) {
@@ -632,4 +632,5 @@ public final class MainActivity extends Activity {
         }
     }
 }
+
 
