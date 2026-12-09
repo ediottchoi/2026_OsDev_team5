@@ -1,0 +1,82 @@
+[
+  {
+    "nodes": 2430,
+    "example_osm_node": 414917754,
+    "example_point": [
+      36.6282925,
+      127.4499538
+    ]
+  },
+  {
+    "nodes": 53,
+    "example_osm_node": 4679596703,
+    "example_point": [
+      36.6234497,
+      127.4515119
+    ]
+  },
+  {
+    "nodes": 44,
+    "example_osm_node": 437043957,
+    "example_point": [
+      36.620425,
+      127.4588886
+    ]
+  },
+  {
+    "nodes": 16,
+    "example_osm_node": 4658272707,
+    "example_point": [
+      36.629551,
+      127.4597458
+    ]
+  },
+  {
+    "nodes": 5,
+    "example_osm_node": 4658272980,
+    "example_point": [
+      36.6254251,
+      127.4558951
+    ]
+  },
+  {
+    "nodes": 3,
+    "example_osm_node": 6232825685,
+    "example_point": [
+      36.6283408,
+      127.4624341
+    ]
+  },
+  {
+    "nodes": 2,
+    "example_osm_node": 4496624119,
+    "example_point": [
+      36.6271106,
+      127.4562933
+    ]
+  },
+  {
+    "nodes": 2,
+    "example_osm_node": 4631157951,
+    "example_point": [
+      36.6271009,
+      127.457044
+    ]
+  },
+  {
+    "nodes": 2,
+    "example_osm_node": 4631157960,
+    "example_point": [
+      36.627478,
+      127.4564645
+    ]
+  },
+  {
+    "nodes": 2,
+    "example_osm_node": 4679810814,
+    "example_point": [
+      36.6317588,
+      127.4497483
+    ]
+  }
+]

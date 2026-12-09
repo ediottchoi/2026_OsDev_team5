@@ -1,0 +1,342 @@
+{
+  "sensor 01": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-38b8b3f92514",
+    "intercept": -0.173730178111125,
+    "coefficients": {
+      "temp": 0.7424144223753995,
+      "hour_sin": -1.237096915688545,
+      "hour_cos": -0.2673138347972307,
+      "temp_diff": -0.2552437745155838
+    },
+    "train_hours": 513,
+    "test_hours": 164,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.9844982290228012,
+    "rmse": 1.2333336460490076,
+    "raw_mae": 8.335224855695174,
+    "raw_rmse": 8.426201658795545
+  },
+  "sensor 02": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-4b5298f4b775",
+    "intercept": -2.6625900392193236,
+    "coefficients": {
+      "temp": 0.8632651637836202,
+      "hour_sin": -1.7056256644163905,
+      "hour_cos": -0.7690511186730329,
+      "temp_diff": -0.6034710637883173
+    },
+    "train_hours": 238,
+    "test_hours": 113,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.8409422116588553,
+    "rmse": 1.0586197086734488,
+    "raw_mae": 7.207313321458991,
+    "raw_rmse": 7.337241536216465
+  },
+  "sensor 03": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-164aa4bcf862",
+    "intercept": 9.624498460335873,
+    "coefficients": {
+      "temp": 0.5269636393362997,
+      "hour_sin": -4.652263456875063,
+      "hour_cos": -0.0737955449291025,
+      "temp_diff": -0.47435887524528714
+    },
+    "train_hours": 60,
+    "test_hours": 2,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 2.349259643684727,
+    "rmse": 2.3507270198606025,
+    "raw_mae": 6.762958519679861,
+    "raw_rmse": 6.769328075137215
+  },
+  "sensor 04": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-205874c9a8f5",
+    "intercept": -3.919220909354786,
+    "coefficients": {
+      "temp": 0.9210941244318627,
+      "hour_sin": -0.5109960847181929,
+      "hour_cos": -0.035812387819313944,
+      "temp_diff": -0.6584439605300768
+    },
+    "train_hours": 407,
+    "test_hours": 125,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.5306612278807556,
+    "rmse": 0.7615577972647182,
+    "raw_mae": 5.813198237909909,
+    "raw_rmse": 5.893564347378326
+  },
+  "sensor 06": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-85f73d22d92a",
+    "intercept": 0.13172301181216667,
+    "coefficients": {
+      "temp": 0.7171660674119361,
+      "hour_sin": -1.324472156229123,
+      "hour_cos": -0.7367609305118865,
+      "temp_diff": -0.43777292726025296
+    },
+    "train_hours": 483,
+    "test_hours": 150,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.1202837822308296,
+    "rmse": 1.3767545237160002,
+    "raw_mae": 8.768649777719693,
+    "raw_rmse": 8.955519078847654
+  },
+  "sensor 08": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-cebe512cbbc5",
+    "intercept": -4.897043646525431,
+    "coefficients": {
+      "temp": 0.9900393934649377,
+      "hour_sin": -0.750776882865603,
+      "hour_cos": -0.8319509426483341,
+      "temp_diff": -0.44684398879626014
+    },
+    "train_hours": 141,
+    "test_hours": 24,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.42741810519739815,
+    "rmse": 0.5185551020322609,
+    "raw_mae": 5.094908673211929,
+    "raw_rmse": 5.162378877182955
+  },
+  "sensor 10": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-180f3dcfb26e",
+    "intercept": 5.321907213948674,
+    "coefficients": {
+      "temp": 0.5665191288238312,
+      "hour_sin": -2.1259368399290075,
+      "hour_cos": -2.018383005254095,
+      "temp_diff": 0.15588435160521388
+    },
+    "train_hours": 128,
+    "test_hours": 35,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.756548983624335,
+    "rmse": 2.118780297802382,
+    "raw_mae": 7.7662916504914135,
+    "raw_rmse": 7.9940417987789445
+  },
+  "sensor 12": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-d0fe718320a8",
+    "intercept": 36.71612157156255,
+    "coefficients": {
+      "temp": -0.4623890784117136,
+      "hour_sin": -3.4913422372218603,
+      "hour_cos": -1.9009699511867695,
+      "temp_diff": 0.3328972088992114
+    },
+    "train_hours": 313,
+    "test_hours": 90,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.8684022120299368,
+    "rmse": 2.476557331042934,
+    "raw_mae": 7.329431248348534,
+    "raw_rmse": 8.04284203051497
+  },
+  "sensor 14": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-008db847c53a",
+    "intercept": 1.566454115122343,
+    "coefficients": {
+      "temp": 0.7112347201230985,
+      "hour_sin": -0.8635633373444186,
+      "hour_cos": 0.1983993663445338,
+      "temp_diff": -0.4367644365431388
+    },
+    "train_hours": 498,
+    "test_hours": 145,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.979055984987733,
+    "rmse": 1.1909966287541907,
+    "raw_mae": 6.81836394339553,
+    "raw_rmse": 7.032778770708628
+  },
+  "sensor 15": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-3969b5a34880",
+    "intercept": -0.448324415484549,
+    "coefficients": {
+      "temp": 0.8153114612434033,
+      "hour_sin": -0.44982339148200245,
+      "hour_cos": -0.6087613009818795,
+      "temp_diff": -0.6257118403238846
+    },
+    "train_hours": 498,
+    "test_hours": 112,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.8790944346205409,
+    "rmse": 1.1215221985107282,
+    "raw_mae": 5.528418762403867,
+    "raw_rmse": 5.7307771064357045
+  },
+  "sensor 17": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-8482035a03a9",
+    "intercept": 2.913706260896867,
+    "coefficients": {
+      "temp": 0.6589364410281975,
+      "hour_sin": -1.8088454528271916,
+      "hour_cos": 0.32283828237760387,
+      "temp_diff": -0.39077847131348314
+    },
+    "train_hours": 133,
+    "test_hours": 50,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.2226677219481061,
+    "rmse": 1.5565074589232817,
+    "raw_mae": 8.970791133162564,
+    "raw_rmse": 9.21056525421387
+  },
+  "sensor 20": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-022f2124bf16",
+    "intercept": 2.7112558371532085,
+    "coefficients": {
+      "temp": 0.6487047770375693,
+      "hour_sin": -1.7156579165500967,
+      "hour_cos": -1.730792672347356,
+      "temp_diff": -0.30979371238479675
+    },
+    "train_hours": 546,
+    "test_hours": 168,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.4990425620624608,
+    "rmse": 1.8666421961420812,
+    "raw_mae": 8.694032806148348,
+    "raw_rmse": 8.846179517946767
+  },
+  "sensor 21": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-aac0be1ce916",
+    "intercept": 1.686969133671382,
+    "coefficients": {
+      "temp": 0.6816355579398321,
+      "hour_sin": -1.101855987430236,
+      "hour_cos": -0.6075632025021959,
+      "temp_diff": -0.4472345590131789
+    },
+    "train_hours": 484,
+    "test_hours": 147,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.0992510241006375,
+    "rmse": 1.392795680142199,
+    "raw_mae": 8.345026842571633,
+    "raw_rmse": 8.527276603293032
+  },
+  "sensor 26": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-e17107f9af7c",
+    "intercept": -5.539731503179908,
+    "coefficients": {
+      "temp": 0.9899726824465742,
+      "hour_sin": -0.737981136500402,
+      "hour_cos": -0.5855449147066203,
+      "temp_diff": -0.6294639878755557
+    },
+    "train_hours": 505,
+    "test_hours": 154,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.47870850346745897,
+    "rmse": 0.582360484583581,
+    "raw_mae": 5.823906109452495,
+    "raw_rmse": 5.89069291546965
+  },
+  "sensor 28": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-85c50f7d59c7",
+    "intercept": -4.2763251640441915,
+    "coefficients": {
+      "temp": 0.8237979716400043,
+      "hour_sin": 3.866823502379331,
+      "hour_cos": 1.9403242001521965,
+      "temp_diff": -0.8565599354802133
+    },
+    "train_hours": 67,
+    "test_hours": 26,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.7895118937130002,
+    "rmse": 0.9357228970617547,
+    "raw_mae": 8.450363531191979,
+    "raw_rmse": 8.615897862370796
+  },
+  "sensor 31": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-99f89477d65c",
+    "intercept": 3.5512019710479894,
+    "coefficients": {
+      "temp": 0.7296094244197461,
+      "hour_sin": -0.7550924466754129,
+      "hour_cos": -0.3130605816095298,
+      "temp_diff": -0.44468892156860695
+    },
+    "train_hours": 338,
+    "test_hours": 95,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 0.792503488876104,
+    "rmse": 1.0347576857708984,
+    "raw_mae": 3.676526909892352,
+    "raw_rmse": 3.985444224989201
+  },
+  "sensor 33": {
+    "reference": "KMA ASOS 131",
+    "version": "multiple-linear-v2-682b0356dc8e",
+    "intercept": 3.2341825363409993,
+    "coefficients": {
+      "temp": 0.6576213035447002,
+      "hour_sin": -1.577224304334739,
+      "hour_cos": -0.43902849159896146,
+      "temp_diff": -0.4945565813316765
+    },
+    "train_hours": 422,
+    "test_hours": 154,
+    "start": "2026-09-05T00:00:00+09:00",
+    "split": "2026-09-28T00:00:00+09:00",
+    "end_exclusive": "2026-10-05T00:00:00+09:00",
+    "mae": 1.1783897639211731,
+    "rmse": 1.4752258103719835,
+    "raw_mae": 6.903086955743864,
+    "raw_rmse": 7.105369367746688
+  }
+}
