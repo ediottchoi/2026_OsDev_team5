@@ -340,10 +340,12 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
     </div>
 
     <div class="group" aria-labelledby="gAlias">
-        <h3 id="gAlias">센서 이름 매핑</h3>
-        <p class="muted">BLE 이름에 "sensor 07"처럼 번호가 있으면 자동으로 인식합니다. 그 외 이름은 여기서 센서 번호를 지정하세요.</p>
+        <h3 id="gAlias">센서 <small id="sensorCount" class="muted"></small></h3>
+        <p class="muted">센서는 번호(sensor 01~34)로만 구분합니다. BLE 이름이 "sensor 07"처럼 번호 형식이면 자동으로 인식합니다.</p>
+        <div id="sensorChips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+        <p class="muted">번호 형식이 아닌 이름으로 광고하는 기기만 아래에서 센서 번호를 지정하세요.</p>
         <ul class="list" id="aliasList"></ul>
-        <div class="inline" style="margin-top:8px"><input id="aliasName" placeholder="BLE 이름 (예: opensrc6)" aria-label="BLE 이름">
+        <div class="inline" style="margin-top:8px"><input id="aliasName" placeholder="BLE 이름" aria-label="BLE 이름">
             <input id="aliasSensor" type="number" min="1" max="34" placeholder="번호" aria-label="센서 번호" style="max-width:80px">
             <button id="aliasAdd" class="primary">추가</button></div>
     </div>

@@ -65,7 +65,7 @@ final class CollectionSettings {
         return new JSONObject().put("autoCollect", autoCollect).put("scanMode", scanMode)
                 .put("rssiThreshold", rssiThreshold).put("cooldownMinutes", cooldownMinutes)
                 .put("upload", upload).put("aliases", new JSONObject(aliases))
-                .put("builtInAliases", new JSONObject(SensorAdvertisement.BUILT_IN_ALIASES))
+                .put("sensors", new org.json.JSONArray(SensorAdvertisement.ALL_SENSORS))
                 .put("rssiRange", new org.json.JSONArray().put(MIN_RSSI).put(MAX_RSSI));
     }
 

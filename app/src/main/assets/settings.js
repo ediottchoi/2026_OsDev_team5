@@ -143,12 +143,9 @@
             item.append(remove);
             list.append(item);
         }
-        for (const [name, sensor] of Object.entries(settings.builtInAliases || {})) {
-            if (settings.aliases?.[name]) continue;
-            const item = el('li', '', name + ' → ' + sensor);
-            item.append(el('span', 'badge', '기본'));
-            list.append(item);
-        }
+        const all = settings.sensors || [];
+        byId('sensorCount').textContent = all.length ? '인식 대상 ' + all.length + '개' : '';
+        byId('sensorChips').replaceChildren(...all.map(sensor => el('span', 'badge', sensor.replace('sensor ', ''))));
     }
     function save(changes, message = '저장했습니다') {
         settings = parse(CampusSettings.save(JSON.stringify(changes)));
