@@ -295,7 +295,10 @@ function renderRouteOptions(data, message) {
     const missing = scenario?.unmapped_sensors?.length;
     const scenarioNote = scenario ? '가상 시나리오 · ' + scenario.id
         + (missing ? ' · 미연결 센서 ' + missing + '대' : '') : '';
-    byId('routeNote').textContent = [scenarioNote, note].filter(Boolean).join(' | ');
+    const criteria = {shortest: '최단', temperature: '온도', temperature_co2: '온도 + CO₂'};
+    const criterion = criteria[data.route_mode];
+    const scenarioGas = scenario && data.route_mode === 'temperature_co2' ? '가상 시나리오는 온도만 적용' : '';
+    byId('routeNote').textContent = [criterion, scenarioNote, scenarioGas, note].filter(Boolean).join(' | ');
     byId('startGuide').hidden = Boolean(scenario);
     byId('startGuide').disabled = Boolean(scenario);
 }
@@ -307,7 +310,8 @@ async function compare() {
     status.textContent = '경로를 계산하는 중입니다.';
     try {
         const scenarioId = byId('scenarioMode').value;
-        const payload = scenarioId ? {...selected, scenario_id: scenarioId} : selected;
+        const payload = {...selected, route_mode: byId('routeMode').value};
+        if (scenarioId) payload.scenario_id = scenarioId;
         const {data, message} = await api('routes/recommend', payload);
         if (revision !== pointRevision) return;
         routes = data.routes;
@@ -323,6 +327,12 @@ async function compare() {
     } catch (error) { if (revision === pointRevision) status.textContent = error.message; }
     finally { go.disabled = !(selected.start && selected.destination); delete go.dataset.busy; }
 }
+byId('routeMode').onchange = () => {
+    pointRevision++;
+    clearRoutes();
+    if (selected.start && selected.destination) status.textContent = '경로 비교를 눌러 주세요.';
+};
+
 function editTrip() {
     showPanel('planner');
     mode(selected.destination ? 'destination' : choosing);
@@ -549,4 +559,5 @@ byId('go').onclick = compare;
 byId('day').onchange = () => showTrend(currentSensor);
 setupCollection();
 setup();
+
 

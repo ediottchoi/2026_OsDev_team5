@@ -213,7 +213,8 @@ async function reroute(nav, here) {
     setBanner('⟳', '경로를 다시 찾는 중…', '현재 위치에서 새 경로를 계산합니다', 'rerouting');
     try {
         const start = {latitude: here.lat, longitude: here.lng};
-        const {data} = await api('routes/recommend', {start, destination: selected.destination});
+        const routeMode = nav.route.route_mode || (nav.route.route_type === 'shortest' ? 'shortest' : 'temperature');
+        const {data} = await api('routes/recommend', {start, destination: selected.destination, route_mode: routeMode});
         if (window.navigation !== nav) return;
         const next = data.routes.find(r => r.route_type === nav.route.route_type) || data.routes[0];
         nav.route = next;
@@ -277,3 +278,4 @@ window.onCollectionMessage = (active, message) => {
     if (!window.navigation || !message) return;
     if (!active || /블루투스|권한|위치/.test(message)) notify('센서 수집: ' + message);
 };
+
