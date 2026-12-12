@@ -8,8 +8,10 @@ import android.os.ParcelUuid;
 import android.util.Log;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -22,16 +24,27 @@ final class SensorAdvertisement {
     static final int FIRST_SENSOR = 1;
     static final int LAST_SENSOR = 34;
 
-    /** 실습 로그로 확인된 기본 BLE 이름 → 센서 ID. 설정 화면에서 이름을 추가하면 이 표보다 우선합니다. */
-    static final Map<String, String> BUILT_IN_ALIASES;
+    /** 앱이 인식하는 전체 센서 ID: sensor 01 ~ sensor 34. 센서는 이 번호로만 식별합니다. */
+    static final List<String> ALL_SENSORS;
     static {
-        Map<String, String> aliases = new LinkedHashMap<>();
-        aliases.put("opensrc1", "sensor 07");
-        aliases.put("opensrc2", "sensor 15");
-        aliases.put("opensrc3", "sensor 31");
-        aliases.put("opensrc4", "sensor 32");
-        aliases.put("opensrc5", "sensor 33");
-        BUILT_IN_ALIASES = Collections.unmodifiableMap(aliases);
+        List<String> sensors = new ArrayList<>();
+        for (int n = FIRST_SENSOR; n <= LAST_SENSOR; n++) sensors.add(String.format(Locale.ROOT, "sensor %02d", n));
+        ALL_SENSORS = Collections.unmodifiableList(sensors);
+    }
+
+    /**
+     * 하위 호환: 실습 로그에서 확인된 옛 BLE 광고 이름을 센서 번호로 바꿉니다.
+     * 화면에는 노출하지 않으며, 해당 기기가 "sensor NN" 이름으로 바뀌면 지워도 됩니다.
+     */
+    private static final Map<String, String> LEGACY_NAMES;
+    static {
+        Map<String, String> names = new LinkedHashMap<>();
+        names.put("opensrc1", "sensor 07");
+        names.put("opensrc2", "sensor 15");
+        names.put("opensrc3", "sensor 31");
+        names.put("opensrc4", "sensor 32");
+        names.put("opensrc5", "sensor 33");
+        LEGACY_NAMES = Collections.unmodifiableMap(names);
     }
 
     static final ScanFilter FILTER = new ScanFilter.Builder().setServiceData(SERVICE, new byte[0]).build();
@@ -67,15 +80,15 @@ final class SensorAdvertisement {
         return name == null ? null : name.trim();
     }
 
-    /** BLE 이름을 센서 ID로 바꿉니다. 사용자 매핑 → 기본 매핑 → "sensor NN" 형식 순서로 확인합니다. */
+    /** BLE 이름을 센서 ID로 바꿉니다. 사용자 매핑 → "sensor NN" 형식 → 옛 BLE 이름 순서로 확인합니다. */
     static String sensorName(String name, Map<String, String> customAliases) {
         if (name == null) return null;
         String key = name.trim().toLowerCase(Locale.ROOT);
         String custom = customAliases == null ? null : customAliases.get(key);
         if (custom != null) return custom;
-        String builtIn = BUILT_IN_ALIASES.get(key);
-        if (builtIn != null) return builtIn;
-        return normalize(name);
+        String numbered = normalize(name);
+        if (numbered != null) return numbered;
+        return LEGACY_NAMES.get(key);
     }
 
     static Measurement measurement(ScanResult result) {
