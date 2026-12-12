@@ -249,6 +249,13 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
             <button id="destination" class="point" type="button"><span class="dot"></span>
                 <span class="text"><span id="destinationName" class="value placeholder">도착지를 지도나 건물 번호에서 선택</span></span></button>
         </div>
+        <label for="routeMode">경로 기준
+            <select id="routeMode" style="margin:4px 0;width:100%">
+                <option value="shortest">최단</option>
+                <option value="temperature" selected>온도</option>
+                <option value="temperature_co2">온도 + CO₂</option>
+            </select>
+        </label>
         <button id="go" disabled>경로 비교</button>
         <p id="status" role="status"></p>
     </div>
@@ -371,4 +378,5 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
 </div>
 <div id="toast" role="status" hidden></div>
 </body></html>
+
 
