@@ -73,36 +73,18 @@ class Graph:
             raise ValueError("선택한 좌표 150m 이내에 연결된 보행로가 없습니다.")
         return node
 
-    def edge_distance(self, edge, point):
-        """좌표에서 간선(선분)까지의 최단 거리(m)."""
-        scale = math.cos(math.radians(point[0]))
-        a, b, _ = self.edges[edge]
-        x, y = self.nodes[a]
-        x, y = x-point[0], (y-point[1])*scale
-        vx = self.nodes[b][0]-self.nodes[a][0]
-        vy = (self.nodes[b][1]-self.nodes[a][1])*scale
-        part = max(0, min(1, -(x*vx+y*vy)/(vx*vx+vy*vy)))
-        return 111195 * math.hypot(x+part*vx, y+part*vy)
-
     def nearest_edge(self, point):
-        edge = min(self.edges, key=lambda e: self.edge_distance(e, point))
-        return edge if self.edge_distance(edge, point) <= 50 else None
-
-    def edges_within(self, point, radius):
-        """좌표에서 radius(m) 이내에 있는 간선 {간선: 거리(m)}."""
-        # 위·경도 사각 범위로 먼저 거른 뒤 정확한 거리를 계산합니다.
-        dlat = radius / 111195
-        dlon = radius / (111195 * math.cos(math.radians(point[0])))
-        result = {}
-        for edge, (a, b, _) in self.edges.items():
-            (alat, alon), (blat, blon) = self.nodes[a], self.nodes[b]
-            if (min(alat, blat) > point[0]+dlat or max(alat, blat) < point[0]-dlat or
-                    min(alon, blon) > point[1]+dlon or max(alon, blon) < point[1]-dlon):
-                continue
-            gap = self.edge_distance(edge, point)
-            if gap <= radius:
-                result[edge] = gap
-        return result
+        scale = math.cos(math.radians(point[0]))
+        def gap(edge):
+            a, b, _ = self.edges[edge]
+            x, y = self.nodes[a]
+            x, y = x-point[0], (y-point[1])*scale
+            vx = self.nodes[b][0]-self.nodes[a][0]
+            vy = (self.nodes[b][1]-self.nodes[a][1])*scale
+            part = max(0, min(1, -(x*vx+y*vy)/(vx*vx+vy*vy)))
+            return 111195 * math.hypot(x+part*vx, y+part*vy)
+        edge = min(self.edges, key=gap)
+        return edge if gap(edge) <= 50 else None
 
     def candidates(self, point, radius=40):
         """출발·도착 후보 정점 {정점: 직선 거리(m)}.
