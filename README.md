@@ -96,5 +96,7 @@ PC에서 `http://127.0.0.1:8000/health`를 열어 `graph_ready`가 `true`인지 
 
 - [기상청 API허브 ASOS 시간자료](https://apihub.kma.go.kr/apiList.do?apiSeq=2)
 
+## 보정 학습 데이터
 
+- [통합 센서 데이터 `merged` 다운로드](https://drive.google.com/drive/folders/1q4JN7rCgz0ohh1wnfLOYFzRiWdNcIXFD?usp=drive_link)
 
