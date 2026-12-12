@@ -172,7 +172,7 @@ public final class RouteCollectionService extends Service {
             String sensor = SensorAdvertisement.sensorName(name, settings.aliasesView());
             int rssi = result.getRssi();
             SensorAdvertisement.Measurement data = SensorAdvertisement.measurement(result);
-            remember(name, result.getDevice().getAddress(), sensor, rssi, data);
+            remember(name, result.getDevice().getAddress(), sensor, rssi, data, SensorAdvertisement.rawHex(result));
             if (sensor == null) return;
             long now = SystemClock.elapsedRealtime();
             if (ambient) {
@@ -199,10 +199,10 @@ public final class RouteCollectionService extends Service {
         }
     }
 
-    private void remember(String name, String mac, String sensor, int rssi, SensorAdvertisement.Measurement data) {
+    private void remember(String name, String mac, String sensor, int rssi, SensorAdvertisement.Measurement data, String raw) {
         String key = name == null ? mac : name.toLowerCase(Locale.ROOT);
         Seen seen = new Seen(name, mac, sensor, rssi, System.currentTimeMillis(),
-                data == null ? null : data.temperature, data == null ? null : data.co2);
+                data == null ? null : data.temperature, data == null ? null : data.co2, raw);
         NEARBY.put(key, seen);
         if (NEARBY.size() > NEARBY_LIMIT) {
             String oldest = null;
@@ -229,7 +229,8 @@ public final class RouteCollectionService extends Service {
                     .put("mac", seen.mac).put("sensor", seen.sensor == null ? JSONObject.NULL : seen.sensor)
                     .put("rssi", seen.rssi).put("time", seen.time)
                     .put("temp", seen.temp == null ? JSONObject.NULL : seen.temp)
-                    .put("co2", seen.co2 == null ? JSONObject.NULL : seen.co2));
+                    .put("co2", seen.co2 == null ? JSONObject.NULL : seen.co2)
+                    .put("raw", seen.raw == null ? JSONObject.NULL : seen.raw));
         }
         return array;
     }
@@ -366,8 +367,9 @@ public final class RouteCollectionService extends Service {
         final long time;
         final Double temp;
         final Integer co2;
+        final String raw;
 
-        Seen(String name, String mac, String sensor, int rssi, long time, Double temp, Integer co2) {
+        Seen(String name, String mac, String sensor, int rssi, long time, Double temp, Integer co2, String raw) {
             this.name = name;
             this.mac = mac;
             this.sensor = sensor;
@@ -375,6 +377,7 @@ public final class RouteCollectionService extends Service {
             this.time = time;
             this.temp = temp;
             this.co2 = co2;
+            this.raw = raw;
         }
     }
 }

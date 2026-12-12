@@ -97,14 +97,21 @@
             const text = el('span', '', (n.name || n.mac) + ' → ' + (n.sensor || '미등록'));
             text.append(el('small', 'muted', ' ' + n.rssi + ' dBm' + (n.temp === null ? ' · 데이터 형식 불일치' : ' · '
                 + Number(n.temp).toFixed(1) + '℃') + ' · ' + ago(n.time)));
+            // 형식을 못 읽으면 받은 원본 바이트를 보여줍니다(형식 확인용).
+            if (n.temp === null && n.raw) {
+                const raw = el('small', 'muted', n.raw);
+                raw.style.cssText = 'display:block;font-family:monospace;word-break:break-all';
+                text.append(raw);
+            }
             item.append(text);
             if (!n.sensor) {
                 const map = el('button', '', '번호 지정');
                 map.onclick = () => { byId('aliasName').value = n.name || ''; byId('aliasSensor').focus(); };
                 item.append(map);
             } else {
-                const ok = n.rssi >= settings.rssiThreshold && n.temp !== null;
-                item.append(el('span', 'badge ' + (ok ? 'sent' : 'retry'), ok ? '수집 범위' : '신호 약함'));
+                const label = n.temp === null ? '형식 불일치'
+                    : n.rssi >= settings.rssiThreshold ? '수집 범위' : '신호 약함';
+                item.append(el('span', 'badge ' + (label === '수집 범위' ? 'sent' : 'retry'), label));
             }
             nearby.append(item);
         }

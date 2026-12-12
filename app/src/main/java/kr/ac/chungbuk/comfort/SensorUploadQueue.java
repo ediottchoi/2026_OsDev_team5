@@ -118,7 +118,8 @@ final class SensorUploadQueue extends SQLiteOpenHelper {
 
     void enqueue(String sensor, String mac, SensorAdvertisement.Measurement data, long receivedAt, int rssi) {
         worker.execute(() -> {
-            long measured = data.measuredAt == 0 ? receivedAt : data.measuredAt;
+            // 센서 시계가 맞지 않으면(0, 수신 시각과 하루 넘게 차이) 휴대폰 수신 시각을 씁니다.
+            long measured = Math.abs(data.measuredAt - receivedAt) > 86_400 ? receivedAt : data.measuredAt;
             String url = Uri.parse(ENDPOINT).buildUpon()
                     .appendQueryParameter("mac", mac).appendQueryParameter("sensor", sensor)
                     .appendQueryParameter("sender", sender(context)).appendQueryParameter("mode", "mobile")

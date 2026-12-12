@@ -91,21 +91,68 @@ final class SensorAdvertisement {
         return LEGACY_NAMES.get(key);
     }
 
-    static Measurement measurement(ScanResult result) {
+    /**
+     * 연구실 센서 서비스 데이터 최소 길이. 명세(3번)는 8바이트(co2 + 기온 + timestamp)지만,
+     * 2026-12-12 현장 확인 결과 실제 센서는 timestamp 없이 4바이트(co2 + 기온)만 보냅니다.
+     * 예) sensor 06 "CE 02 09 05" → co2 718ppm, 12.89℃ (같은 시각 direct 값 752ppm, 12.45℃)
+     */
+    static final int LAB_LENGTH = 4;
+    private static final int LAB_WITH_TIME = 8;
+    /** 오픈소스 센서 서비스 데이터 최소 길이. 뒤에 검증용 바이트가 붙을 수 있어 앞 13바이트만 읽습니다. */
+    static final int OPENSRC_LENGTH = 13;
+
+    /** 진단용: 0x181A 서비스 데이터를 "길이B: 16진수"로 돌려줍니다. 없으면 null. */
+    static String rawHex(ScanResult result) {
         ScanRecord record = result.getScanRecord();
-        return record == null ? null : measurement(record.getServiceData(SERVICE));
+        byte[] data = record == null ? null : record.getServiceData(SERVICE);
+        if (data == null) return null;
+        StringBuilder text = new StringBuilder().append(data.length).append("B:");
+        for (byte b : data) text.append(' ').append(String.format(Locale.ROOT, "%02X", b & 0xFF));
+        return text.toString();
     }
 
-    static Measurement measurement(byte[] data) {
-        if (data == null || data.length != 13) {
-            if (data != null) Log.w("SensorAdvertisement", "Unsupported service data length: " + data.length);
-            return null;
+    static Measurement measurement(ScanResult result) {
+        ScanRecord record = result.getScanRecord();
+        return record == null ? null : measurement(deviceName(result), record.getServiceData(SERVICE));
+    }
+
+    /**
+     * 서비스 데이터를 해석합니다. 두 센서 모두 UUID가 0x181A라 BLE 이름으로 형식을 고르고 길이도 확인합니다.
+     * - 연구실 센서("sensor NN"): 4바이트 이상, co2(uint16) + 기온×100(int16) [+ timestamp(uint32)]
+     * - 오픈소스 센서(opensrc1~5): 13바이트 이상, 온도×100(int16) + 습도 + AQI + TVOC + eCO2(uint16) + timestamp(uint32)
+     * 이름으로 판단할 수 없는 기기(사용자 매핑)는 길이로 고릅니다. 이름과 길이가 맞지 않으면 버립니다.
+     */
+    static Measurement measurement(String name, byte[] data) {
+        if (data == null) return null;
+        String key = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        boolean opensrc = LEGACY_NAMES.containsKey(key);
+        boolean lab = normalize(name) != null;
+        if (!opensrc && !lab) {
+            opensrc = data.length >= OPENSRC_LENGTH;
+            lab = !opensrc && data.length >= LAB_LENGTH;
         }
         ByteBuffer bytes = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
-        double temperature = bytes.getShort() / 100.0;
-        int co2 = Short.toUnsignedInt(bytes.getShort(7));
-        long measuredAt = Integer.toUnsignedLong(bytes.getInt(9));
-        return new Measurement(temperature, co2, measuredAt);
+        Measurement result = null;
+        if (opensrc && data.length >= OPENSRC_LENGTH) {
+            double temperature = bytes.getShort(0) / 100.0;
+            int co2 = Short.toUnsignedInt(bytes.getShort(7));
+            long measuredAt = Integer.toUnsignedLong(bytes.getInt(9));
+            result = new Measurement(temperature, co2, measuredAt);
+        } else if (lab && data.length >= LAB_LENGTH) {
+            // timestamp가 없으면 0으로 두고, 업로드 시 휴대폰 수신 시각을 씁니다(SensorUploadQueue).
+            int co2 = Short.toUnsignedInt(bytes.getShort(0));
+            double temperature = bytes.getShort(2) / 100.0;
+            long measuredAt = data.length >= LAB_WITH_TIME ? Integer.toUnsignedLong(bytes.getInt(4)) : 0;
+            result = new Measurement(temperature, co2, measuredAt);
+        }
+        if (result != null && plausible(result)) return result;
+        Log.w("SensorAdvertisement", "Unsupported service data (" + data.length + " bytes) for " + name);
+        return null;
+    }
+
+    /** 형식을 잘못 읽었을 때 엉뚱한 값이 서버로 올라가지 않도록 범위를 확인합니다. */
+    private static boolean plausible(Measurement m) {
+        return m.temperature >= -40 && m.temperature <= 60 && m.co2 <= 20000;
     }
 
     static final class Measurement {
