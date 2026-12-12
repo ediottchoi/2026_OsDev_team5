@@ -160,7 +160,11 @@ def read_scenarios(config):
                 values = scenarios.setdefault(name,{})
                 if sensor in values:
                     raise ValueError("같은 시나리오에 동일한 센서 또는 기본값이 중복됐습니다.")
-                values[sensor] = temp
+                raw_eco2 = (row.get("eco2_ppm") or "").strip()
+                eco2 = float(raw_eco2) if raw_eco2 else None
+                if eco2 is not None and not 400 <= eco2 <= 60000:
+                    raise ValueError("eCO2 범위는 400~60000ppm입니다.")
+                values[sensor] = (temp,eco2)
             except ValueError as error:
                 raise ValueError(f"시나리오 CSV {rows.line_num}행: {error}") from error
     return scenarios
@@ -189,15 +193,44 @@ def scenario_costs(name, config, live_costs, mapped, graph, positions):
             gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in connected)
             if gap<=radius:
                 ids,source = [sensor],"scenario_neighbor"
-        temp = statistics.mean(values[sensor] for sensor in ids) if ids else values.get(None)
+        temp = statistics.mean(values[sensor][0] for sensor in ids) if ids else values.get(None,(None,None))[0]
+        gas_ids = [sensor for sensor in mapped.get(edge,()) if sensor in connected and values[sensor][1] is not None]
+        gas_source = "scenario_sensor"
+        candidates = [sensor for sensor in connected if values[sensor][1] is not None]
+        if not gas_ids and candidates:
+            a,b,_ = graph.edges[edge]
+            midpoint = ((graph.nodes[a][0]+graph.nodes[b][0])/2,(graph.nodes[a][1]+graph.nodes[b][1])/2)
+            gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in candidates)
+            if gap<=config.get("neighbor_eco2_radius_m",50):
+                gas_ids,gas_source = [sensor],"scenario_neighbor"
+        eco2 = statistics.mean(values[sensor][1] for sensor in gas_ids) if gas_ids else values.get(None,(None,None))[1]
+        eco2_level,eco2_penalty = scenario_eco2_grade(eco2,config)
         level,multiplier,score = temperature_grade(temp,config)
         costs[edge] = dict(original,temperature=temp,data_type="estimated",
                            temperature_source=source if ids else "scenario_default" if temp is not None else "unavailable",
                            temperature_sensor_ids=ids,comfort_level=level,comfort_score=score,
                            co2_ppm=None,co2_penalty=0.0,co2_sensor_ids=[],
+                           eco2_ppm=eco2,eco2_penalty=eco2_penalty,eco2_level=eco2_level,
+                           eco2_sensor_ids=gas_ids,
+                           eco2_source=gas_source if gas_ids else "scenario_default" if eco2 is not None else "unavailable",
                            temperature_weight=original["walking_time_sec"]*multiplier,
-                           weight=original["walking_time_sec"]*multiplier)
-    return costs,dict(id=name,mapped_sensors=sorted(connected),unmapped_sensors=sorted(configured-connected))
+                           weight=original["walking_time_sec"]*(multiplier+eco2_penalty))
+    return costs,dict(id=name,mapped_sensors=sorted(connected),unmapped_sensors=sorted(configured-connected),
+                      gas_type="eCO2" if any(v[1] is not None for v in values.values()) else None)
+
+def scenario_eco2_grade(ppm,config):
+    """Virtual eCO2 route tuning; independent of the live measured CO2 model."""
+    caution,high = config.get("scenario_eco2_thresholds",[1000,2000])
+    if not (math.isfinite(caution) and math.isfinite(high) and 400<=caution<high<=60000):
+        raise ValueError("Invalid scenario_eco2_thresholds")
+    if ppm is None:
+        return None,0.0
+    if ppm>=high:
+        return "uncomfortable",1.5
+    if ppm>=caution:
+        return "caution",0.5
+    return "comfortable",0.0
+
 
 def temperature_grade(temp,cfg):
     low, cool, warm, high = cfg.get("comfort_thresholds",[0,5,28,33])
@@ -478,6 +511,12 @@ def recommend(request: RouteRequest):
     scenario = None
     if request.scenario_id is not None:
         costs,scenario = scenario_costs(request.scenario_id,cfg,costs,mapped,graph,positions)
+        if request.route_mode == "temperature_co2":
+            ranks = {None:-1,"comfortable":0,"caution":1,"uncomfortable":2}
+            for value in costs.values():
+                value["comfort_level"] = max((value["comfort_level"],value["eco2_level"]),key=ranks.get)
+                if value["comfort_level"] is not None:
+                    value["comfort_score"] = round(100*value["walking_time_sec"]/value["weight"])
     # 서비스 범위: 캠퍼스 중심 반경 1km. 외부에서 캠퍼스로 들어오는 경로도 안내합니다.
     center = tuple(cfg.get("service_center",SERVICE_CENTER))
     radius = cfg.get("service_radius_m",SERVICE_RADIUS_M)
