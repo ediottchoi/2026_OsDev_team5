@@ -299,8 +299,18 @@ function renderRouteOptions(data, message) {
     const criterion = criteria[data.route_mode];
     const scenarioGas = scenario && data.route_mode === 'temperature_co2' ? '가상 시나리오는 온도만 적용' : '';
     byId('routeNote').textContent = [criterion, scenarioNote, scenarioGas, note].filter(Boolean).join(' | ');
+    if (data.route_mode !== 'shortest' && !shadeEnabled()) {
+        const routeNote = byId('routeNote');
+        routeNote.textContent = [routeNote.textContent, '그늘 제외'].filter(Boolean).join(' | ');
+    }
     byId('startGuide').hidden = Boolean(scenario);
     byId('startGuide').disabled = Boolean(scenario);
+}
+// 설정의 '건물 그늘 반영'을 끄면 서버에 그늘을 무시하도록(shade_factor 1) 요청합니다.
+function shadeEnabled() { return localStorage.getItem('useShade') !== '0'; }
+function withShadeOption(payload) {
+    if (!shadeEnabled()) payload.shade_factor = 1;
+    return payload;
 }
 async function compare() {
     const go = byId('go');
@@ -312,6 +322,7 @@ async function compare() {
         const scenarioId = byId('scenarioMode').value;
         const payload = {...selected, route_mode: byId('routeMode').value};
         if (scenarioId) payload.scenario_id = scenarioId;
+        withShadeOption(payload);
         const {data, message} = await api('routes/recommend', payload);
         if (revision !== pointRevision) return;
         routes = data.routes;
@@ -435,6 +446,19 @@ function setup() {
             currentSensor = undefined;
             byId('trends').hidden = true;
         }
+    };
+    // 건물 그늘 반영(설정 화면)도 선택을 기억합니다. 바꾸면 이전 결과는 닫고 다시 비교하게 합니다.
+    const useShade = byId('useShade');
+    useShade.checked = shadeEnabled();
+    useShade.onchange = () => {
+        localStorage.setItem('useShade', useShade.checked ? '1' : '0');
+        pointRevision++;
+        if (activePanel === 'routes') {
+            clearRoutes();
+            editTrip();
+        }
+        if (selected.start && selected.destination) status.textContent = '경로 비교를 눌러 주세요.';
+        notify(useShade.checked ? '건물 그늘을 경로에 반영합니다' : '건물 그늘을 반영하지 않습니다');
     };
     // 앱을 열면: 내 위치 모드이고 위치 권한이 이미 있으면 바로 현재 위치를 출발지로 잡습니다.
     const canLocate = !CampusBluetooth.hasLocationPermission || CampusBluetooth.hasLocationPermission();
