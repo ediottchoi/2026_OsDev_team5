@@ -45,6 +45,36 @@ def datasets(db, now):
                 values[sensor].append((stamp,temp))
     return values
 
+def eco2_observations(db, now, config):
+    """Only explicitly identified eCO2; 30-minute freshness, 5-minute mean."""
+    values = defaultdict(list)
+    for sensor, mode, stamp, value, kind in db.execute(
+            "SELECT sensor,mode,timestamp,co2,co2_type FROM reading "
+            "WHERE timestamp>=? AND timestamp<=? ORDER BY timestamp",
+            (now-1800, now)):
+        if co2_type(sensor, mode, kind, config.get("co2_types", {})) != "eCO2":
+            continue
+        if value is not None and math.isfinite(value) and 400 <= value <= 60000:
+            values[sensor].append((stamp, value))
+    return {sensor: (statistics.mean(v for t,v in rows if t>=rows[-1][0]-300), rows[-1][0])
+            for sensor,rows in values.items()}
+
+
+def segment_eco2(a, b, sensors, positions, observed, now, radius):
+    own = [sensor for sensor in sensors if sensor in observed]
+    if own:
+        return (statistics.mean(observed[s][0] for s in own),
+                max(observed[s][1] for s in own), "sensor_measured", own)
+    midpoint = ((a[0]+b[0])/2, (a[1]+b[1])/2)
+    nearby = [(distance(midpoint, positions[s][:2]), s) for s in observed if s in positions]
+    if nearby:
+        gap, sensor = min(nearby)
+        if gap <= radius:
+            value, stamp = observed[sensor]
+            return value, stamp, "neighbor_measured", [sensor]
+    return None, None, "unavailable", []
+
+
 def walking_times(db, graph, mapped, positions, now):
     from graph import distance
     by_sensor = {sensor:edge for edge,sensors in mapped.items() for sensor in sensors}
@@ -163,7 +193,11 @@ def read_scenarios(config):
                 values = scenarios.setdefault(name,{})
                 if sensor in values:
                     raise ValueError("같은 시나리오에 동일한 센서 또는 기본값이 중복됐습니다.")
-                values[sensor] = temp
+                raw_eco2 = (row.get("eco2_ppm") or "").strip()
+                eco2 = float(raw_eco2) if raw_eco2 else None
+                if eco2 is not None and not 400 <= eco2 <= 60000:
+                    raise ValueError("eCO2 범위는 400~60000ppm입니다.")
+                values[sensor] = (temp, eco2)
             except ValueError as error:
                 raise ValueError(f"시나리오 CSV {rows.line_num}행: {error}") from error
     return scenarios
@@ -192,12 +226,25 @@ def scenario_costs(name, config, live_costs, mapped, graph, positions):
             gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in connected)
             if gap<=radius:
                 ids,source = [sensor],"scenario_neighbor"
-        temp = statistics.mean(values[sensor] for sensor in ids) if ids else values.get(None)
-        level,multiplier,score = temperature_grade(temp,config)
+        temp = statistics.mean(values[sensor][0] for sensor in ids) if ids else values.get(None, (None,None))[0]
+        # Resolve eCO2 independently: a temperature-only row must not hide a gas default.
+        gas_ids = [sensor for sensor in mapped.get(edge,()) if sensor in connected and values[sensor][1] is not None]
+        gas_source = "scenario_sensor"
+        gas_candidates = [sensor for sensor in connected if values[sensor][1] is not None]
+        if not gas_ids and gas_candidates:
+            a,b,_ = graph.edges[edge]
+            midpoint = ((graph.nodes[a][0]+graph.nodes[b][0])/2,(graph.nodes[a][1]+graph.nodes[b][1])/2)
+            gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in gas_candidates)
+            if gap<=config.get("neighbor_eco2_radius_m",50):
+                gas_ids,gas_source = [sensor],"scenario_neighbor"
+        eco2 = statistics.mean(values[sensor][1] for sensor in gas_ids) if gas_ids else values.get(None,(None,None))[1]
+        fields = comfort_fields(temp,eco2,config)
         costs[edge] = dict(original,temperature=temp,data_type="estimated",
                            temperature_source=source if ids else "scenario_default" if temp is not None else "unavailable",
-                           temperature_sensor_ids=ids,comfort_level=level,comfort_score=score,
-                           weight=original["walking_time_sec"]*multiplier)
+                           temperature_sensor_ids=ids,eco2_ppm=eco2,
+                           eco2_source=gas_source if gas_ids else "scenario_default" if eco2 is not None else "unavailable",
+                           eco2_sensor_ids=gas_ids,eco2_updated_at=None,
+                           **fields,weight=original["walking_time_sec"]*fields["comfort_multiplier"])
     return costs,dict(id=name,mapped_sensors=sorted(connected),unmapped_sensors=sorted(configured-connected))
 
 def temperature_grade(temp,cfg):
@@ -210,6 +257,23 @@ def temperature_grade(temp,cfg):
     return level,multiplier,score
 
 
+def comfort_fields(temp, eco2, cfg):
+    temperature_level, temperature_multiplier, _ = temperature_grade(temp,cfg)
+    caution, high = cfg.get("eco2_thresholds", [1000,2000])
+    if not (math.isfinite(caution) and math.isfinite(high) and 400 <= caution < high <= 60000):
+        raise ValueError("eco2_thresholds must satisfy 400 <= caution < high <= 60000")
+    eco2_level = (None if eco2 is None else "uncomfortable" if eco2>=high
+                 else "caution" if eco2>=caution else "comfortable")
+    gas_multiplier = {None:1,"comfortable":1,"caution":1.5,"uncomfortable":2.5}[eco2_level]
+    multiplier = temperature_multiplier + gas_multiplier - 1
+    levels = [level for level in (temperature_level,eco2_level) if level is not None]
+    level = max(levels,key={"comfortable":0,"caution":1,"uncomfortable":2}.get) if levels else None
+    return dict(temperature_level=temperature_level,eco2_level=eco2_level,
+                temperature_multiplier=temperature_multiplier,eco2_multiplier=gas_multiplier,
+                comfort_multiplier=multiplier,comfort_level=level,
+                comfort_score=round(100/multiplier) if levels else None)
+
+
 def refresh(graph):
     now = time.time()
     cfg = settings()
@@ -220,6 +284,7 @@ def refresh(graph):
         weather = db.execute("SELECT temp,timestamp FROM weather WHERE timestamp<=? AND timestamp>? ORDER BY timestamp DESC LIMIT 1",
                              (now,now-7200)).fetchone()
         recent = datasets(db,now)
+        gas_observed = eco2_observations(db,now,cfg)
         sensor_rows = db.execute("""SELECT sensor,mode,timestamp,lat,lon,fresh
               FROM installation ORDER BY sensor,timestamp DESC,mode""").fetchall()
         reported_coordinates = defaultdict(set)
@@ -257,17 +322,23 @@ def refresh(graph):
                 ON CONFLICT(sensor,timestamp,data_type,model_version)
                 DO UPDATE SET temp=excluded.temp""",
                 (sensor,updated,temp,"measured","moving-average-v1"))
+        gas_observed = {s:v for s,v in gas_observed.items() if any(s in ids for ids in mapped.values())}
         radius = cfg.get("neighbor_temperature_radius_m",50)
         costs = {}
         for edge, (a,b,length) in graph.edges.items():
             temp, updated, kind, source, source_sensors = segment_temperature(
                 graph.nodes[a],graph.nodes[b],mapped.get(edge,()),positions,observed,corrected,weather,now,radius)
-            level,multiplier,score = temperature_grade(temp,cfg)
+            eco2,gas_stamp,gas_source,gas_sensors = segment_eco2(
+                graph.nodes[a],graph.nodes[b],mapped.get(edge,()),positions,gas_observed,now,
+                cfg.get("neighbor_eco2_radius_m",50))
+            fields = comfort_fields(temp,eco2,cfg)
             walk = walking.get(edge,length/1.3)
             costs[edge] = dict(segment_id=edge,temperature=temp,data_type=kind,
                                updated_at=iso(updated),walking_time_sec=walk,
                                temperature_source=source,temperature_sensor_ids=source_sensors,
-                               comfort_level=level,comfort_score=score,weight=walk*multiplier)
+                               eco2_ppm=eco2,eco2_source=gas_source,eco2_sensor_ids=gas_sensors,
+                               eco2_updated_at=iso(gas_stamp) if gas_stamp is not None else None,
+                               **fields,weight=walk*fields["comfort_multiplier"])
         db.executemany("INSERT OR REPLACE INTO segment_cost VALUES (?,?)",
                        ((key,json.dumps(value)) for key,value in costs.items()))
     return costs,positions,mapped

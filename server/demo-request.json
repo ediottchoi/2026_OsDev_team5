@@ -1,0 +1,11 @@
+{
+  "start": {
+    "latitude": 36.6290631,
+    "longitude": 127.4588741
+  },
+  "destination": {
+    "latitude": 36.6285317,
+    "longitude": 127.4606937
+  },
+  "scenario_id": "03 eCO2 고농도 우회"
+}

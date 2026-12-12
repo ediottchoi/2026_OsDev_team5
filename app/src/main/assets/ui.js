@@ -230,10 +230,14 @@ function drawRoutes() {
         const hit = L.polyline(latlngs, {opacity: 0, weight: 22});   // 손가락으로 누르기 쉽게
         hit.on('click', event => { L.DomEvent.stop(event); selectRoute(index); });
         const tips = L.layerGroup(route.segments?.map((edge, i) => {
-            if (edge.data_type !== 'estimated') return null;
+
             const [a, b] = latlngs.slice(i, i + 2);
             return b && L.polyline([a, b], {opacity: 0.01, weight: 14})
-                .bindTooltip(edge.temperature === null ? '추정 근거 없음' : '추정 ' + edge.temperature.toFixed(1) + '℃');
+                .bindTooltip([
+                    Number.isFinite(edge.temperature) ? '기온 ' + edge.temperature.toFixed(1) + '℃' : '기온 자료 없음',
+                    Number.isFinite(edge.eco2_ppm) ? 'eCO2 ' + Math.round(edge.eco2_ppm) + ' ppm' : 'eCO2 자료 없음',
+                    Number.isFinite(edge.comfort_multiplier) ? '비용 배수 ' + edge.comfort_multiplier.toFixed(1) : ''
+                ].filter(Boolean).join(' · '));
         }).filter(Boolean) || []);
         const group = L.layerGroup([casing, line, hit]).addTo(routeLayer);
         return {group, casing, line, tips};
@@ -442,7 +446,7 @@ function measurementText(sensor) {
     return kind + ' ' + sensor.temperature.toFixed(1) + '℃'
         + (Number.isFinite(time) ? ' · ' + readingTime.format(time) + ' (KST)' : '');
 }
-// ───────── 시연용 가상 시나리오: 선택은 설정 화면(시연용 온도 데이터)에서만 합니다 ─────────
+// ───────── 시연용 가상 시나리오: 선택은 설정 화면(시연용 온도·eCO2 데이터)에서만 합니다 ─────────
 async function loadScenarios() {
     const select = byId('scenarioMode'), hint = byId('scenarioHint');
     const address = base.value;
@@ -455,7 +459,7 @@ async function loadScenarios() {
         select.value = data.scenarios.includes(previous) ? previous : '';
         select.disabled = data.scenarios.length === 0;
         hint.textContent = data.scenarios.length
-            ? '가상 시나리오 ' + data.scenarios.length + '개 · 고르면 실측 대신 가상 기온으로 경로를 비교합니다'
+            ? '가상 시나리오 ' + data.scenarios.length + '개 · 고르면 실측 대신 가상 기온·eCO2로 경로를 비교합니다'
             : '서버에 등록된 가상 시나리오가 없습니다';
         if (select.value !== previous) scenarioChanged(false);
     } catch (error) {

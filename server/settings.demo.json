@@ -1,0 +1,12 @@
+{
+  "sync": false,
+  "daily_operations": false,
+  "database": "data/demo-eco2.sqlite3",
+  "scenario_csv": "data/scenarios.csv",
+  "eco2_thresholds": [
+    1000,
+    2000
+  ],
+  "neighbor_eco2_radius_m": 50,
+  "neighbor_temperature_radius_m": 50
+}

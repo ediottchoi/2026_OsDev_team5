@@ -1,0 +1,3226 @@
+{
+  "01 기준 - 온도 쾌적 eCO2 낮음": {
+    "status": "OK",
+    "message": "두 경로가 같습니다.",
+    "data": {
+      "routes": [
+        {
+          "route_id": "b6422b45-58ec-450b-a84f-b820bc7218a6",
+          "route_type": "shortest",
+          "distance_m": 176,
+          "estimated_time_sec": 135,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.4602568,
+                36.6287804
+              ],
+              [
+                127.4606937,
+                36.6285317
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:6",
+            "676959814:0"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:6",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 11.857902375070578,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 11.857902375070578
+            },
+            {
+              "segment_id": "676959814:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 36.768571559415506,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 36.768571559415506
+            }
+          ]
+        }
+      ],
+      "comparison": null,
+      "scenario": {
+        "id": "01 기준 - 온도 쾌적 eCO2 낮음",
+        "mapped_sensors": [
+          "sensor 07"
+        ],
+        "unmapped_sensors": []
+      }
+    }
+  },
+  "02 eCO2 주의 구간": {
+    "status": "OK",
+    "message": "두 경로가 같습니다.",
+    "data": {
+      "routes": [
+        {
+          "route_id": "31ec4b3f-bda7-48e0-a791-ff3696988563",
+          "route_type": "shortest",
+          "distance_m": 176,
+          "estimated_time_sec": 135,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.4602568,
+                36.6287804
+              ],
+              [
+                127.4606937,
+                36.6285317
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:6",
+            "676959814:0"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:6",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 11.857902375070578,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 1500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "caution",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1.5,
+              "comfort_multiplier": 1.5,
+              "comfort_level": "caution",
+              "comfort_score": 67,
+              "weight": 17.786853562605867
+            },
+            {
+              "segment_id": "676959814:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 36.768571559415506,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 1500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "caution",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1.5,
+              "comfort_multiplier": 1.5,
+              "comfort_level": "caution",
+              "comfort_score": 67,
+              "weight": 55.15285733912326
+            }
+          ]
+        }
+      ],
+      "comparison": null,
+      "scenario": {
+        "id": "02 eCO2 주의 구간",
+        "mapped_sensors": [
+          "sensor 07"
+        ],
+        "unmapped_sensors": []
+      }
+    }
+  },
+  "03 eCO2 고농도 우회": {
+    "status": "OK",
+    "message": "success",
+    "data": {
+      "routes": [
+        {
+          "route_id": "4735a9df-b098-4fe1-9bf5-e45f1893f2fd",
+          "route_type": "shortest",
+          "distance_m": 176,
+          "estimated_time_sec": 135,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.4602568,
+                36.6287804
+              ],
+              [
+                127.4606937,
+                36.6285317
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:6",
+            "676959814:0"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:6",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 11.857902375070578,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 2500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "uncomfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 2.5,
+              "comfort_multiplier": 2.5,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 40,
+              "weight": 29.644755937676447
+            },
+            {
+              "segment_id": "676959814:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 36.768571559415506,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 2500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "uncomfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 2.5,
+              "comfort_multiplier": 2.5,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 40,
+              "weight": 91.92142889853876
+            }
+          ]
+        },
+        {
+          "route_id": "d8e69a34-3e06-44dd-b802-c65c9e326af4",
+          "route_type": "comfortable",
+          "distance_m": 185,
+          "estimated_time_sec": 143,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.460502,
+                36.6290579
+              ],
+              [
+                127.4609594,
+                36.6287976
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:5",
+            "676959814:4"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 17.23987494138911,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 17.23987494138911
+            },
+            {
+              "segment_id": "676959814:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 38.49028472228595,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 38.49028472228595
+            }
+          ]
+        }
+      ],
+      "scenario": {
+        "id": "03 eCO2 고농도 우회",
+        "mapped_sensors": [
+          "sensor 07"
+        ],
+        "unmapped_sensors": []
+      },
+      "comparison": {
+        "additional_time_sec": 8,
+        "additional_distance_m": 9,
+        "avoided_uncomfortable_segments": 2,
+        "avoided_segment_ids": [
+          "676959814:6",
+          "676959814:0"
+        ]
+      }
+    }
+  },
+  "04 고온 구간 우회": {
+    "status": "OK",
+    "message": "success",
+    "data": {
+      "routes": [
+        {
+          "route_id": "980ec768-71b8-4275-9723-e4198db3ce55",
+          "route_type": "shortest",
+          "distance_m": 176,
+          "estimated_time_sec": 135,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.4602568,
+                36.6287804
+              ],
+              [
+                127.4606937,
+                36.6285317
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:6",
+            "676959814:0"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:6",
+              "temperature": 36.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 11.857902375070578,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "uncomfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 2.5,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 2.5,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 40,
+              "weight": 29.644755937676447
+            },
+            {
+              "segment_id": "676959814:0",
+              "temperature": 36.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 36.768571559415506,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "uncomfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 2.5,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 2.5,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 40,
+              "weight": 91.92142889853876
+            }
+          ]
+        },
+        {
+          "route_id": "f9742089-1bdc-4126-a937-d04a1009ceb1",
+          "route_type": "comfortable",
+          "distance_m": 185,
+          "estimated_time_sec": 143,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.460502,
+                36.6290579
+              ],
+              [
+                127.4609594,
+                36.6287976
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:5",
+            "676959814:4"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 17.23987494138911,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 17.23987494138911
+            },
+            {
+              "segment_id": "676959814:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 38.49028472228595,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 38.49028472228595
+            }
+          ]
+        }
+      ],
+      "scenario": {
+        "id": "04 고온 구간 우회",
+        "mapped_sensors": [
+          "sensor 07"
+        ],
+        "unmapped_sensors": []
+      },
+      "comparison": {
+        "additional_time_sec": 8,
+        "additional_distance_m": 9,
+        "avoided_uncomfortable_segments": 2,
+        "avoided_segment_ids": [
+          "676959814:6",
+          "676959814:0"
+        ]
+      }
+    }
+  },
+  "05 고온과 eCO2 복합": {
+    "status": "OK",
+    "message": "success",
+    "data": {
+      "routes": [
+        {
+          "route_id": "3162e544-1198-4783-945f-506ed0892743",
+          "route_type": "shortest",
+          "distance_m": 176,
+          "estimated_time_sec": 135,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.4602568,
+                36.6287804
+              ],
+              [
+                127.4606937,
+                36.6285317
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:6",
+            "676959814:0"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:6",
+              "temperature": 36.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 11.857902375070578,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 2500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "uncomfortable",
+              "eco2_level": "uncomfortable",
+              "temperature_multiplier": 2.5,
+              "eco2_multiplier": 2.5,
+              "comfort_multiplier": 4.0,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 25,
+              "weight": 47.43160950028231
+            },
+            {
+              "segment_id": "676959814:0",
+              "temperature": 36.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 36.768571559415506,
+              "temperature_source": "scenario_neighbor",
+              "temperature_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_ppm": 2500.0,
+              "eco2_source": "scenario_neighbor",
+              "eco2_sensor_ids": [
+                "sensor 07"
+              ],
+              "eco2_updated_at": null,
+              "temperature_level": "uncomfortable",
+              "eco2_level": "uncomfortable",
+              "temperature_multiplier": 2.5,
+              "eco2_multiplier": 2.5,
+              "comfort_multiplier": 4.0,
+              "comfort_level": "uncomfortable",
+              "comfort_score": 25,
+              "weight": 147.07428623766202
+            }
+          ]
+        },
+        {
+          "route_id": "809059dc-5cb8-4a57-8b0c-6901f3e37563",
+          "route_type": "comfortable",
+          "distance_m": 185,
+          "estimated_time_sec": 143,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                127.4592211,
+                36.6291665
+              ],
+              [
+                127.459318,
+                36.6291543
+              ],
+              [
+                127.4594429,
+                36.629143
+              ],
+              [
+                127.4595888,
+                36.6291215
+              ],
+              [
+                127.4597394,
+                36.6290906
+              ],
+              [
+                127.4598585,
+                36.6290512
+              ],
+              [
+                127.4600195,
+                36.6289898
+              ],
+              [
+                127.4600655,
+                36.629045
+              ],
+              [
+                127.460134,
+                36.6290112
+              ],
+              [
+                127.4601924,
+                36.6289814
+              ],
+              [
+                127.4602526,
+                36.6289473
+              ],
+              [
+                127.4602915,
+                36.628926
+              ],
+              [
+                127.4603567,
+                36.6288935
+              ],
+              [
+                127.460502,
+                36.6290579
+              ],
+              [
+                127.4609594,
+                36.6287976
+              ]
+            ]
+          },
+          "segment_ids": [
+            "471400833:5",
+            "471400833:4",
+            "471400833:3",
+            "471400833:2",
+            "471400833:1",
+            "471400833:0",
+            "442361833:2",
+            "676959820:0",
+            "676959819:0",
+            "676959818:0",
+            "676959817:0",
+            "676959816:0",
+            "676959814:5",
+            "676959814:4"
+          ],
+          "sensor_ids": [],
+          "arrival_sensor_id": null,
+          "segments": [
+            {
+              "segment_id": "471400833:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 6.732834425032062,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 6.732834425032062
+            },
+            {
+              "segment_id": "471400833:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.627781405856464,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.627781405856464
+            },
+            {
+              "segment_id": "471400833:3",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.18241215560601,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.18241215560601
+            },
+            {
+              "segment_id": "471400833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 10.670116924658412,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 10.670116924658412
+            },
+            {
+              "segment_id": "471400833:1",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 8.842719969157072,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 8.842719969157072
+            },
+            {
+              "segment_id": "471400833:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 12.235893096076987,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 12.235893096076987
+            },
+            {
+              "segment_id": "442361833:2",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.680041888442965,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.680041888442965
+            },
+            {
+              "segment_id": "676959820:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.519725803297116,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.519725803297116
+            },
+            {
+              "segment_id": "676959819:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 4.750478472180479,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 4.750478472180479
+            },
+            {
+              "segment_id": "676959818:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.057984213421212,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.057984213421212
+            },
+            {
+              "segment_id": "676959817:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 3.2325344022492035,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 3.2325344022492035
+            },
+            {
+              "segment_id": "676959816:0",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 5.268581094720884,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 5.268581094720884
+            },
+            {
+              "segment_id": "676959814:5",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 17.23987494138911,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 17.23987494138911
+            },
+            {
+              "segment_id": "676959814:4",
+              "temperature": 22.0,
+              "data_type": "estimated",
+              "updated_at": "2026-12-12T13:54:26.311349+09:00",
+              "walking_time_sec": 38.49028472228595,
+              "temperature_source": "scenario_default",
+              "temperature_sensor_ids": [],
+              "eco2_ppm": 600.0,
+              "eco2_source": "scenario_default",
+              "eco2_sensor_ids": [],
+              "eco2_updated_at": null,
+              "temperature_level": "comfortable",
+              "eco2_level": "comfortable",
+              "temperature_multiplier": 1,
+              "eco2_multiplier": 1,
+              "comfort_multiplier": 1,
+              "comfort_level": "comfortable",
+              "comfort_score": 100,
+              "weight": 38.49028472228595
+            }
+          ]
+        }
+      ],
+      "scenario": {
+        "id": "05 고온과 eCO2 복합",
+        "mapped_sensors": [
+          "sensor 07"
+        ],
+        "unmapped_sensors": []
+      },
+      "comparison": {
+        "additional_time_sec": 8,
+        "additional_distance_m": 9,
+        "avoided_uncomfortable_segments": 2,
+        "avoided_segment_ids": [
+          "676959814:6",
+          "676959814:0"
+        ]
+      }
+    }
+  }
+}
