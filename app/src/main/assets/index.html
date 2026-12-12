@@ -340,10 +340,12 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
     </div>
 
     <div class="group" aria-labelledby="gAlias">
-        <h3 id="gAlias">센서 이름 매핑</h3>
-        <p class="muted">BLE 이름에 "sensor 07"처럼 번호가 있으면 자동으로 인식합니다. 그 외 이름은 여기서 센서 번호를 지정하세요.</p>
+        <h3 id="gAlias">센서 <small id="sensorCount" class="muted"></small></h3>
+        <p class="muted">센서는 번호(sensor 01~34)로만 구분합니다. BLE 이름이 "sensor 07"처럼 번호 형식이면 자동으로 인식합니다.</p>
+        <div id="sensorChips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+        <p class="muted">번호 형식이 아닌 이름으로 광고하는 기기만 아래에서 센서 번호를 지정하세요.</p>
         <ul class="list" id="aliasList"></ul>
-        <div class="inline" style="margin-top:8px"><input id="aliasName" placeholder="BLE 이름 (예: opensrc6)" aria-label="BLE 이름">
+        <div class="inline" style="margin-top:8px"><input id="aliasName" placeholder="BLE 이름" aria-label="BLE 이름">
             <input id="aliasSensor" type="number" min="1" max="34" placeholder="번호" aria-label="센서 번호" style="max-width:80px">
             <button id="aliasAdd" class="primary">추가</button></div>
     </div>
@@ -357,7 +359,16 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
         <div class="row"><span>센서 업로드 주소<small id="sEndpoint"></small></span></div>
         <div class="row"><span>이 기기의 송신 ID<small id="sSender"></small></span></div>
     </div>
+
+    <!-- 시연용: 서버의 가상 시나리오(scenarios.csv)로 경로를 비교합니다. 메인 화면에는 표시하지 않습니다. -->
+    <div class="group" aria-labelledby="gScenario">
+        <h3 id="gScenario">시연용 온도 데이터</h3>
+        <div class="row" style="display:block"><label for="scenarioMode">경로 비교에 쓸 기온
+            <small id="scenarioHint">서버에 연결하면 가상 시나리오 목록을 불러옵니다</small></label>
+            <select id="scenarioMode" disabled style="width:100%;margin-top:8px"><option value="">실시간</option></select></div>
+    </div>
     <p class="muted" style="text-align:center;margin:6px 0 28px">앱 버전 <span id="sVersion"></span></p>
 </div>
 <div id="toast" role="status" hidden></div>
 </body></html>
+

@@ -290,7 +290,14 @@ function renderRouteOptions(data, message) {
         results.append(card);
     });
     const c = data.comparison;
-    byId('routeNote').textContent = c ? comparisonText(c) : (message && message !== 'success' ? message : '');
+    const scenario = data.scenario;
+    const note = c ? comparisonText(c) : (message && message !== 'success' ? message : '');
+    const missing = scenario?.unmapped_sensors?.length;
+    const scenarioNote = scenario ? '가상 시나리오 · ' + scenario.id
+        + (missing ? ' · 미연결 센서 ' + missing + '대' : '') : '';
+    byId('routeNote').textContent = [scenarioNote, note].filter(Boolean).join(' | ');
+    byId('startGuide').hidden = Boolean(scenario);
+    byId('startGuide').disabled = Boolean(scenario);
 }
 async function compare() {
     const go = byId('go');
@@ -299,7 +306,9 @@ async function compare() {
     go.dataset.busy = '1';
     status.textContent = '경로를 계산하는 중입니다.';
     try {
-        const {data, message} = await api('routes/recommend', selected);
+        const scenarioId = byId('scenarioMode').value;
+        const payload = scenarioId ? {...selected, scenario_id: scenarioId} : selected;
+        const {data, message} = await api('routes/recommend', payload);
         if (revision !== pointRevision) return;
         routes = data.routes;
         drawRoutes();
@@ -433,8 +442,47 @@ function measurementText(sensor) {
     return kind + ' ' + sensor.temperature.toFixed(1) + '℃'
         + (Number.isFinite(time) ? ' · ' + readingTime.format(time) + ' (KST)' : '');
 }
+// ───────── 시연용 가상 시나리오: 선택은 설정 화면(시연용 온도 데이터)에서만 합니다 ─────────
+async function loadScenarios() {
+    const select = byId('scenarioMode'), hint = byId('scenarioHint');
+    const address = base.value;
+    try {
+        const {data} = await api('scenarios');
+        if (address !== base.value) return;
+        const previous = select.value;
+        select.replaceChildren(new Option('실시간',''),
+            ...data.scenarios.map(name => new Option('가상 · ' + name,name)));
+        select.value = data.scenarios.includes(previous) ? previous : '';
+        select.disabled = data.scenarios.length === 0;
+        hint.textContent = data.scenarios.length
+            ? '가상 시나리오 ' + data.scenarios.length + '개 · 고르면 실측 대신 가상 기온으로 경로를 비교합니다'
+            : '서버에 등록된 가상 시나리오가 없습니다';
+        if (select.value !== previous) scenarioChanged(false);
+    } catch (error) {
+        if (address !== base.value) return;
+        const active = select.value;
+        select.replaceChildren(new Option('실시간',''));
+        select.disabled = true;
+        hint.textContent = error.message.includes('CSV') ? error.message : '시나리오 목록을 불러오지 못했습니다 · 실시간 기온을 씁니다';
+        if (active) scenarioChanged(false);
+    }
+}
+// 온도 데이터가 바뀌면 이전 데이터로 계산한 경로는 닫고 다시 비교하게 합니다.
+function scenarioChanged(announce = true) {
+    pointRevision++;
+    const name = byId('scenarioMode').value;
+    if (activePanel === 'routes') {
+        clearRoutes();
+        editTrip();
+    }
+    if (selected.start && selected.destination) status.textContent = '경로 비교를 눌러 주세요.';
+    if (announce) notify(name ? '가상 시나리오 · ' + name : '실시간 기온으로 비교합니다');
+}
+byId('scenarioMode').onchange = () => scenarioChanged();
+
 async function connect(announce = true) {
     if (!base.value.trim()) { setServerState('bad', '서버 주소 없음'); return; }
+    if (announce) loadScenarios();
     const request = ++sensorRequest;
     try {
         const {data} = await api('sensors/latest');
@@ -501,3 +549,4 @@ byId('go').onclick = compare;
 byId('day').onchange = () => showTrend(currentSensor);
 setupCollection();
 setup();
+
