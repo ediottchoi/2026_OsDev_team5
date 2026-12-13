@@ -59,7 +59,10 @@ def sync_weather(stop,key):
                 db.execute("CREATE TABLE IF NOT EXISTS weather (timestamp REAL PRIMARY KEY, temp REAL NOT NULL)")
                 db.executemany("INSERT OR REPLACE INTO weather VALUES (?,?)",values.items())
         except (OSError,ValueError) as failure:
-            logging.getLogger(__name__).warning("ASOS fetch failed (%s)",type(failure).__name__)
+            # 기상청 API허브는 자주 응답 없이 시간 초과가 나므로 실패하면 1분 뒤 다시 시도합니다.
+            logging.getLogger(__name__).warning("ASOS fetch failed (%s), retry in 1 min",type(failure).__name__)
+            stop.wait(60)
+            continue
         stop.wait(3600)
 
 if __name__ == "__main__":
