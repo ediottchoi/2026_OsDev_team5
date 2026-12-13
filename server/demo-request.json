@@ -1,0 +1,12 @@
+{
+  "start": {
+    "latitude": 36.6281621,
+    "longitude": 127.4600845
+  },
+  "destination": {
+    "latitude": 36.6277845,
+    "longitude": 127.4543968
+  },
+  "scenario_id": "01 센서별 분포 A",
+  "route_mode": "temperature_co2"
+}

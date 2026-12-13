@@ -140,7 +140,9 @@ def segment_temperature(a, b, sensors, positions, corrected, weather, now, radiu
 
 
 def read_scenarios(config, with_sun_times=False):
-    """{시나리오: {센서 또는 None(기본값): 기온}}. with_sun_times면 {시나리오: 그림자 계산 시각}도 함께 돌려줍니다."""
+    """{시나리오: {센서 또는 None(기본값): (기온, eCO2 또는 None)}}.
+    with_sun_times면 {시나리오: 그림자 계산 시각}도 함께 돌려줍니다.
+    선택 열: eco2_ppm(가상 eCO2, 400~60000), sun_time(그림자 계산 시각)."""
     path = ROOT/config.get("scenario_csv","data/scenarios.csv")
     scenarios, sun_times = {}, {}
     if not path.exists():
@@ -162,7 +164,11 @@ def read_scenarios(config, with_sun_times=False):
                 values = scenarios.setdefault(name,{})
                 if sensor in values:
                     raise ValueError("같은 시나리오에 동일한 센서 또는 기본값이 중복됐습니다.")
-                values[sensor] = temp
+                raw_eco2 = (row.get("eco2_ppm") or "").strip()
+                eco2 = float(raw_eco2) if raw_eco2 else None
+                if eco2 is not None and not 400 <= eco2 <= 60000:
+                    raise ValueError("eCO2 범위는 400~60000ppm입니다.")
+                values[sensor] = (temp,eco2)
                 # 선택 열 sun_time: 이 시각의 해 위치로 그림자를 계산 (예: 2026-07-20T14:00, 한국 시간)
                 raw_time = (row.get("sun_time") or "").strip()
                 if raw_time:
@@ -197,6 +203,7 @@ def scenario_costs(name, config, live_costs, mapped, graph, positions):
             shade = shade_fractions(graph,sun_time,config) or {}
         except Exception:
             log.exception("Could not compute scenario shade")
+    gas_candidates = [sensor for sensor in connected if values[sensor][1] is not None]
     costs = {}
     for edge, original in live_costs.items():
         ids = [sensor for sensor in mapped.get(edge,()) if sensor in connected]
@@ -207,7 +214,18 @@ def scenario_costs(name, config, live_costs, mapped, graph, positions):
             gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in connected)
             if gap<=radius:
                 ids,source = [sensor],"scenario_neighbor"
-        temp = statistics.mean(values[sensor] for sensor in ids) if ids else values.get(None)
+        temp = statistics.mean(values[sensor][0] for sensor in ids) if ids else values.get(None,(None,None))[0]
+        # 가상 eCO2도 기온과 같은 방식: 직접 붙은 센서 → 반경 안 가장 가까운 센서 → 시나리오 기본값.
+        gas_ids = [sensor for sensor in mapped.get(edge,()) if sensor in connected and values[sensor][1] is not None]
+        gas_source = "scenario_sensor"
+        if not gas_ids and gas_candidates:
+            a,b,_ = graph.edges[edge]
+            midpoint = ((graph.nodes[a][0]+graph.nodes[b][0])/2,(graph.nodes[a][1]+graph.nodes[b][1])/2)
+            gap,sensor = min((distance(midpoint,positions[sensor][:2]),sensor) for sensor in gas_candidates)
+            if gap<=config.get("neighbor_eco2_radius_m",50):
+                gas_ids,gas_source = [sensor],"scenario_neighbor"
+        eco2 = statistics.mean(values[sensor][1] for sensor in gas_ids) if gas_ids else values.get(None,(None,None))[1]
+        eco2_level,eco2_penalty = scenario_eco2_grade(eco2,config)
         level,multiplier,score = temperature_grade(temp,config)
         fraction = original.get("shade_fraction") if shade is None else shade.get(edge)
         extra,preference = shade_multiplier(fraction,temp,config)
@@ -215,12 +233,28 @@ def scenario_costs(name, config, live_costs, mapped, graph, positions):
                            temperature_source=source if ids else "scenario_default" if temp is not None else "unavailable",
                            temperature_sensor_ids=ids,comfort_level=level,comfort_score=score,
                            co2_ppm=None,co2_penalty=0.0,co2_sensor_ids=[],
+                           eco2_ppm=eco2,eco2_penalty=eco2_penalty,eco2_level=eco2_level,eco2_sensor_ids=gas_ids,
+                           eco2_source=gas_source if gas_ids else "scenario_default" if eco2 is not None else "unavailable",
                            shade_fraction=fraction,shade_preference=preference,
                            comfort_multiplier=multiplier,shade_multiplier=round(extra,3),
                            temperature_weight=original["walking_time_sec"]*multiplier*extra,
-                           weight=original["walking_time_sec"]*multiplier*extra)
+                           weight=original["walking_time_sec"]*(multiplier*extra+eco2_penalty))
     return costs,dict(id=name,mapped_sensors=sorted(connected),unmapped_sensors=sorted(configured-connected),
-                      sun_time=iso(sun_time) if sun_time is not None else None)
+                      sun_time=iso(sun_time) if sun_time is not None else None,
+                      gas_type="eCO2" if any(v[1] is not None for v in values.values()) else None)
+
+def scenario_eco2_grade(ppm,config):
+    """가상 eCO2 경로 벌점. 실시간 CO2 모델(co2_cost)과는 별개입니다."""
+    caution,high = config.get("scenario_eco2_thresholds",[1000,2000])
+    if not (math.isfinite(caution) and math.isfinite(high) and 400<=caution<high<=60000):
+        raise ValueError("Invalid scenario_eco2_thresholds")
+    if ppm is None:
+        return None,0.0
+    if ppm>=high:
+        return "uncomfortable",1.5
+    if ppm>=caution:
+        return "caution",0.5
+    return "comfortable",0.0
 
 def temperature_grade(temp,cfg):
     low, cool, warm, high = cfg.get("comfort_thresholds",[0,5,28,33])
@@ -499,7 +533,8 @@ def trend_data(sensor,day_type):
 @app.get("/api/v1/scenarios")
 def list_scenarios():
     try:
-        return ok({"scenarios":sorted(read_scenarios(settings()))})
+        cfg = settings()
+        return ok({"scenarios":sorted(read_scenarios(cfg)),"demo_route":cfg.get("demo_route")})
     except (ValueError,OSError) as error:
         raise HTTPException(422,str(error) if isinstance(error,ValueError) else "시나리오 CSV를 읽을 수 없습니다.") from error
 
@@ -532,6 +567,13 @@ def recommend(request: RouteRequest):
     scenario = None
     if request.scenario_id is not None:
         costs,scenario = scenario_costs(request.scenario_id,cfg,costs,mapped,graph,positions)
+        if request.route_mode == "temperature_co2":
+            # 온도+CO2 모드에서는 구간 등급을 기온·eCO2 중 나쁜 쪽으로, 점수는 실제 가중치 기준으로 표시합니다.
+            ranks = {None:-1,"comfortable":0,"caution":1,"uncomfortable":2}
+            for value in costs.values():
+                value["comfort_level"] = max((value["comfort_level"],value["eco2_level"]),key=ranks.get)
+                if value["comfort_level"] is not None:
+                    value["comfort_score"] = round(100*value["walking_time_sec"]/value["weight"])
     # 서비스 범위: 캠퍼스 중심 반경 1km. 외부에서 캠퍼스로 들어오는 경로도 안내합니다.
     center = tuple(cfg.get("service_center",SERVICE_CENTER))
     radius = cfg.get("service_radius_m",SERVICE_RADIUS_M)
@@ -576,7 +618,8 @@ def recommend(request: RouteRequest):
     else:
         weights = {key:value["walking_time_sec"]*(value.get("comfort_multiplier",1)
                    *shade_multiplier(value.get("shade_fraction"),value["temperature"],cfg,request.shade_factor)[0]
-                   +(value.get("co2_penalty",0) if request.route_mode=="temperature_co2" else 0))
+                   +(value.get("co2_penalty",0)+value.get("eco2_penalty",0)
+                     if request.route_mode=="temperature_co2" else 0))
                    for key,value in costs.items()}
     comfort = graph.route(seconds[0],seconds[1],weights,app.state.astar)
     second = route(comfort,"comfortable")

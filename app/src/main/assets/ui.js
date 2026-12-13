@@ -297,7 +297,10 @@ function renderRouteOptions(data, message) {
         + (missing ? ' · 미연결 센서 ' + missing + '대' : '') : '';
     const criteria = {shortest: '최단', temperature: '온도', temperature_co2: '온도 + CO₂'};
     const criterion = criteria[data.route_mode];
-    const scenarioGas = scenario && data.route_mode === 'temperature_co2' ? '가상 시나리오는 온도만 적용' : '';
+    const scenarioGas = scenario
+        ? (scenario.gas_type === 'eCO2'
+            ? (data.route_mode === 'temperature_co2' ? '가상 eCO2 반영' : 'eCO2 미반영 · 온도+CO₂ 모드에서 적용')
+            : '온도 전용 시나리오') : '';
     byId('routeNote').textContent = [criterion, scenarioNote, scenarioGas, note].filter(Boolean).join(' | ');
     if (data.route_mode !== 'shortest' && !shadeEnabled()) {
         const routeNote = byId('routeNote');
@@ -476,24 +479,29 @@ function measurementText(sensor) {
     return kind + ' ' + sensor.temperature.toFixed(1) + '℃'
         + (Number.isFinite(time) ? ' · ' + readingTime.format(time) + ' (KST)' : '');
 }
-// ───────── 시연용 가상 시나리오: 선택은 설정 화면(시연용 온도 데이터)에서만 합니다 ─────────
+// ───────── 시연용 가상 시나리오: 선택은 설정 화면(시연용 온도·eCO2 데이터)에서만 합니다 ─────────
+let demoRoute = null;
 async function loadScenarios() {
     const select = byId('scenarioMode'), hint = byId('scenarioHint');
     const address = base.value;
     try {
         const {data} = await api('scenarios');
         if (address !== base.value) return;
+        demoRoute = data.demo_route || null;
+        byId('applyDemoRoute').hidden = !demoRoute;
         const previous = select.value;
         select.replaceChildren(new Option('실시간',''),
             ...data.scenarios.map(name => new Option('가상 · ' + name,name)));
         select.value = data.scenarios.includes(previous) ? previous : '';
         select.disabled = data.scenarios.length === 0;
         hint.textContent = data.scenarios.length
-            ? '가상 시나리오 ' + data.scenarios.length + '개 · 고르면 실측 대신 가상 기온으로 경로를 비교합니다'
+            ? '가상 시나리오 ' + data.scenarios.length + '개 · 고르면 실측 대신 가상 기온·eCO2로 경로를 비교합니다'
             : '서버에 등록된 가상 시나리오가 없습니다';
         if (select.value !== previous) scenarioChanged(false);
     } catch (error) {
         if (address !== base.value) return;
+        demoRoute = null;
+        byId('applyDemoRoute').hidden = true;
         const active = select.value;
         select.replaceChildren(new Option('실시간',''));
         select.disabled = true;
@@ -513,6 +521,22 @@ function scenarioChanged(announce = true) {
     if (announce) notify(name ? '가상 시나리오 · ' + name : '실시간 기온으로 비교합니다');
 }
 byId('scenarioMode').onchange = () => scenarioChanged();
+// 서버 설정(demo_route)에 데모 출발·도착지가 있으면, 버튼 하나로 위치와 온도+CO₂ 모드를 맞춥니다.
+byId('applyDemoRoute').onclick = () => {
+    if (!demoRoute || !map) return;
+    setStartMode('manual', false);
+    for (const key of ['start', 'destination']) {
+        const p = demoRoute[key];
+        selectPoint(key, L.latLng(p.latitude, p.longitude), key === 'start' ? '데모 출발지' : '데모 도착지');
+    }
+    byId('routeMode').value = 'temperature_co2';
+    if (!byId('scenarioMode').value) byId('scenarioMode').selectedIndex = 1;
+    scenarioChanged(false);
+    window.closeSettings?.();
+    editTrip();
+    map.fitBounds([pins.start.getLatLng(), pins.destination.getLatLng()], {padding:[45,45]});
+    notify('데모 위치와 온도+CO₂ 모드를 적용했습니다. 경로 비교를 눌러 주세요.');
+};
 
 async function connect(announce = true) {
     if (!base.value.trim()) { setServerState('bad', '서버 주소 없음'); return; }

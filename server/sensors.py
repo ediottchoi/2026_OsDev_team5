@@ -3,6 +3,7 @@ import csv
 import json
 import logging
 import math
+import os
 import re
 import sqlite3
 import time
@@ -28,7 +29,8 @@ def co2_type(sensor, mode=None, declared=None, configured=None):
     return value if value in ("CO2", "eCO2") else "unknown"
 
 def settings():
-    path = ROOT / "settings.local.json"
+    # 기본은 settings.local.json. 데모는 CAMPUS_SETTINGS=settings.demo.json 으로 바꿔 켭니다.
+    path = ROOT / (os.environ.get("CAMPUS_SETTINGS") or "settings.local.json")
     return json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {}
 
 def database():
