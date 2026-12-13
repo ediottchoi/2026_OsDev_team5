@@ -267,10 +267,14 @@ def temperature_grade(temp,cfg):
     if not math.isfinite(preferred):
         raise ValueError("preferred_temperature_c must be finite")
     deviation = max(0.0,abs(temp-preferred)-2.0)
-    linear = min(deviation,16.0)
-    # Preserve the linear slope at the transition, then approach a total multiplier of 3.
-    tail = -0.72*math.expm1(-0.08*max(0.0,deviation-linear)/0.72)
-    multiplier = 1.0+0.08*linear+tail
+    # 편차 1℃당 SLOPE씩 늘다가, 직선 구간(LINEAR_MAX)을 넘으면 증가폭이 줄며 최대 배수 CAP에 가까워집니다.
+    SLOPE, CAP = 0.2, 4.0
+    LINEAR_MAX = 0.75*(CAP-1)/SLOPE      # 11.25℃ → 배수 3.25
+    room = CAP-1-SLOPE*LINEAR_MAX        # 꼬리 구간에서 더 늘 수 있는 양
+    linear = min(deviation,LINEAR_MAX)
+    # 전환점에서 기울기가 이어지도록 한 뒤 CAP에 점근합니다.
+    tail = -room*math.expm1(-SLOPE*max(0.0,deviation-linear)/room)
+    multiplier = 1.0+SLOPE*linear+tail
     return level,multiplier,round(100/multiplier)
 
 
