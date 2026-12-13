@@ -81,7 +81,7 @@ PC에서 `http://127.0.0.1:8000/health`를 열어 `graph_ready`가 `true`인지 
 $env:CAMPUS_SETTINGS = "settings.demo.json"; .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-- 앱의 **설정 및 상태 → 시연용 온도·eCO2 데이터**에서 시나리오를 고르고 **데모 출발·도착 적용**을 누른 뒤 경로 비교를 누릅니다. 평소처럼 쓰려면 새 PowerShell 창에서 켜거나 `Remove-Item Env:CAMPUS_SETTINGS`로 되돌립니다.
+- 앱의 **설정 및 상태 → 시연용 온도·eCO2 데이터**에서 시나리오를 고르고 **데모 출발·도착 적용**을 누른 뒤 경로 비교를 누릅니다. 이 버튼은 평소 설정으로 켠 서버에서도 보입니다(좌표는 `settings.demo.json`에서 읽음). 다만 평소 모드는 실제 센서 위치를 쓰므로, 다섯 시나리오가 서로 다른 경로를 내는 것은 데모 모드에서만 보장됩니다. 평소처럼 쓰려면 새 PowerShell 창에서 켜거나 `Remove-Item Env:CAMPUS_SETTINGS`로 되돌립니다.
 - 확인: `server` 폴더에서 `.\.venv\Scripts\python.exe -m unittest test_scenarios` (7개 테스트).
 
 ### 건물 그늘 반영

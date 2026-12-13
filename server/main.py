@@ -530,11 +530,21 @@ def trend_data(sensor,day_type):
     return ok(dict(sensor_id=sensor,day_type=day_type,valid=valid,observed_days=len(dates),hours=stats,
                    co2_type=gas_type or co2_type(sensor)))
 
+def demo_route(cfg):
+    """앱의 "데모 출발·도착 적용" 버튼 좌표. 설정에 없으면 settings.demo.json 값을 씁니다.
+    (환경 변수 없이 평소 설정으로 켠 서버에서도 데모 시나리오를 바로 쓸 수 있게 합니다.)"""
+    if cfg.get("demo_route"):
+        return cfg["demo_route"]
+    try:
+        return json.loads((ROOT/"settings.demo.json").read_text(encoding="utf-8-sig")).get("demo_route")
+    except (OSError,ValueError):
+        return None
+
 @app.get("/api/v1/scenarios")
 def list_scenarios():
     try:
         cfg = settings()
-        return ok({"scenarios":sorted(read_scenarios(cfg)),"demo_route":cfg.get("demo_route")})
+        return ok({"scenarios":sorted(read_scenarios(cfg)),"demo_route":demo_route(cfg)})
     except (ValueError,OSError) as error:
         raise HTTPException(422,str(error) if isinstance(error,ValueError) else "시나리오 CSV를 읽을 수 없습니다.") from error
 
