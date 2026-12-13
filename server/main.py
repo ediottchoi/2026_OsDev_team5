@@ -257,13 +257,21 @@ def scenario_eco2_grade(ppm,config):
     return "comfortable",0.0
 
 def temperature_grade(temp,cfg):
+    if temp is None:
+        return None,1.0,None
     low, cool, warm, high = cfg.get("comfort_thresholds",[0,5,28,33])
-    level = ("uncomfortable" if temp is not None and (temp<=low or temp>=high)
-             else "caution" if temp is not None and (temp<cool or temp>warm)
-             else "comfortable" if temp is not None else None)
-    multiplier, score = {"uncomfortable":(2.5,40),"caution":(1.5,67),
-                          "comfortable":(1,100),None:(1,None)}[level]
-    return level,multiplier,score
+    level = ("uncomfortable" if temp<=low or temp>=high
+             else "caution" if temp<cool or temp>warm else "comfortable")
+
+    preferred = float(cfg.get("preferred_temperature_c",15))
+    if not math.isfinite(preferred):
+        raise ValueError("preferred_temperature_c must be finite")
+    deviation = max(0.0,abs(temp-preferred)-2.0)
+    linear = min(deviation,16.0)
+    # Preserve the linear slope at the transition, then approach a total multiplier of 3.
+    tail = -0.72*math.expm1(-0.08*max(0.0,deviation-linear)/0.72)
+    multiplier = 1.0+0.08*linear+tail
+    return level,multiplier,round(100/multiplier)
 
 
 def recent_co2(db, now, config):
@@ -549,7 +557,6 @@ def list_scenarios():
         raise HTTPException(422,str(error) if isinstance(error,ValueError) else "시나리오 CSV를 읽을 수 없습니다.") from error
 
 
-LEVEL_NAMES = {"comfortable":"쾌적","caution":"주의","uncomfortable":"불쾌"}
 SENSOR_SOURCES = ("sensor_","neighbor_","scenario_sensor","scenario_neighbor")
 
 def same_route_reason(segments):
@@ -561,11 +568,7 @@ def same_route_reason(segments):
         basis = ("시나리오 기본 기온" if any(s.get("temperature_source")=="scenario_default" for s in segments)
                  else "기상청 기온")
         return f"경로 주변에 센서 값이 없어 {basis}만으로 판단했습니다. 구간별 차이가 없어 최단 경로를 안내합니다."
-    levels = {s["comfort_level"] for s in segments if s["comfort_level"]}
-    if len(levels)==1:
-        return (f"경로 주변 기온이 모두 '{LEVEL_NAMES[levels.pop()]}' 수준({min(temps):.1f}~{max(temps):.1f}℃)으로 비슷해 "
-                "최단 경로가 가장 쾌적한 경로입니다.")
-    return "주변에 더 쾌적한 우회 경로가 없어 최단 경로가 가장 쾌적한 경로입니다."
+    return "현재 경로 기준으로 비교한 결과, 최단 경로와 쾌적 경로가 같습니다."
 
 @app.post("/api/v1/routes/recommend")
 def recommend(request: RouteRequest):
@@ -645,6 +648,7 @@ def recommend(request: RouteRequest):
         additional_distance_m=second["distance_m"]-first["distance_m"],
         avoided_uncomfortable_segments=len(avoided),avoided_segment_ids=avoided,
         same_route=same,within_time_limit=within,recommended="comfortable" if within else "shortest")),reason)
+
 
 
 

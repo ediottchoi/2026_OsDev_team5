@@ -88,8 +88,14 @@ PC에서 `http://127.0.0.1:8000/health`를 열어 `graph_ready`가 `true`인지 
 $env:CAMPUS_SETTINGS = "settings.demo.json"; .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-- 앱의 **설정 및 상태 → 시연용 온도·eCO2 데이터**에서 시나리오를 고르고 **데모 출발·도착 적용**을 누른 뒤 경로 비교를 누릅니다. 이 버튼은 평소 설정으로 켠 서버에서도 보입니다(좌표는 `settings.demo.json`에서 읽음). 다만 평소 모드는 실제 센서 위치를 쓰므로, 다섯 시나리오가 서로 다른 경로를 내는 것은 데모 모드에서만 보장됩니다. 평소처럼 쓰려면 새 PowerShell 창에서 켜거나 `Remove-Item Env:CAMPUS_SETTINGS`로 되돌립니다.
+- 앱의 **설정 및 상태 → 시연용 온도·eCO2 데이터**에서 시나리오를 고르고 **데모 출발·도착 적용**을 누른 뒤 경로 비교를 누릅니다. 이 버튼은 평소 설정으로 켠 서버에서도 보입니다(좌표는 `settings.demo.json`에서 읽음). 다만 평소 모드는 실제 센서 위치를 쓰므로, 연속 온도 배수를 적용하면 다섯 시나리오가 각각 경로를 반환해도 일부 시나리오의 추천 경로가 겹칠 수 있습니다. 평소처럼 쓰려면 새 PowerShell 창에서 켜거나 `Remove-Item Env:CAMPUS_SETTINGS`로 되돌립니다.
 - 확인: `server` 폴더에서 `.\.venv\Scripts\python.exe -m unittest test_scenarios` (7개 테스트).
+
+### 연속 온도 배수
+
+기본 선호 온도는 15℃입니다. 서버 전체에 다른 값을 적용하려면 `settings.local.json`에 `"preferred_temperature_c": 18`처럼 추가합니다. 선호 온도 ±2℃에서는 배수 1.0을 사용합니다. 여유 범위 바깥에서는 편차 1℃당 0.08씩 증가하고, 여유 범위를 뺀 편차가 16℃를 넘으면 증가폭이 줄면서 배수 3.0에 가까워집니다. 기본값에서 31℃는 2.12, 33℃는 2.28입니다. 온도 자료가 없는 구간은 1.0입니다.
+
+비용 계산은 실시간과 시나리오에서 같은 식을 사용합니다. 기존 쾌적·주의·불쾌 등급은 표시용으로 유지합니다. 최단 경로는 거리 기준입니다.
 
 ### 건물 그늘 반영
 
@@ -135,4 +141,5 @@ $env:CAMPUS_SETTINGS = "settings.demo.json"; .\.venv\Scripts\python.exe -m uvico
 ## 보정 학습 데이터
 
 - [통합 센서 데이터 `merged` 다운로드](https://drive.google.com/drive/folders/1q4JN7rCgz0ohh1wnfLOYFzRiWdNcIXFD?usp=drive_link)
+
 
