@@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -46,6 +47,7 @@ public final class MainActivity extends Activity {
     private Runnable pendingBluetoothAction;
     private boolean pageReady;
     private LocationListener trackingListener;
+    private Location lastTracked;     // 길 안내 중 마지막으로 웹에 보낸 위치
     private boolean trackingWanted;   // 권한 창이 떠 있는 동안 안내를 종료하면 허용 후에도 추적을 시작하지 않습니다.
     private WebView view;
 
@@ -115,10 +117,11 @@ public final class MainActivity extends Activity {
         if (pageReady && hasScanPermissions() && !RouteCollectionService.running) startAmbientCollection();
     }
 
-    /** 설정 화면이 열려 있으면 뒤로 가기로 설정 화면만 닫습니다. */
+    /** 아래 팝업(추천 이유 · 현재 기온·CO₂)이나 설정 화면이 열려 있으면 뒤로 가기로 그 창만 닫습니다. */
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
-        view.evaluateJavascript("!!(window.closeSettings && window.closeSettings())", closed -> {
+        view.evaluateJavascript("!!((window.closePopup && window.closePopup())"
+                + " || (window.closeSettings && window.closeSettings()))", closed -> {
             if (!"true".equals(closed)) super.onBackPressed();
         });
     }
@@ -258,9 +261,11 @@ public final class MainActivity extends Activity {
             script("receiveTrackingError(" + JSONObject.quote("휴대폰 설정에서 위치 서비스를 켜 주세요.") + ")");
             return;
         }
+        lastTracked = null;
         trackingListener = new LocationListener() {
             @Override public void onLocationChanged(Location location) {
-                if (this != trackingListener || location == null) return;
+                if (this != trackingListener || location == null || !newerTrackedFix(location)) return;
+                lastTracked = location;
                 script("receiveTrackedLocation(" + location.getLatitude() + "," + location.getLongitude() + ","
                         + (location.hasAccuracy() ? Math.round(location.getAccuracy()) : 30) + ","
                         + (location.hasBearing() ? location.getBearing() : -1) + ","
@@ -270,18 +275,24 @@ public final class MainActivity extends Activity {
             @Override public void onProviderDisabled(String provider) { }
             @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
         };
+        // 걷는 움직임이 바로 보이도록 GPS를 직접 쓰고, 실내 등 GPS가 약할 때를 위해 융합 위치(고정밀)나 네트워크 위치를 함께 받습니다.
+        // 융합 위치를 기본값(균형 모드)으로 받으면 와이파이·기지국 위치만 드물게 와서 이동이 거의 반영되지 않습니다.
         ArrayList<String> providers = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
-            providers.add(LocationManager.FUSED_PROVIDER);
-        } else {
-            providers.add(LocationManager.GPS_PROVIDER);
-            providers.add(LocationManager.NETWORK_PROVIDER);
-        }
+        providers.add(LocationManager.GPS_PROVIDER);
+        if (Build.VERSION.SDK_INT >= 31) providers.add(LocationManager.FUSED_PROVIDER);
+        else providers.add(LocationManager.NETWORK_PROVIDER);
         boolean requested = false;
         for (String provider : providers) {
             if (!manager.isProviderEnabled(provider)) continue;
             try {
-                manager.requestLocationUpdates(provider, 1000, 0, trackingListener, Looper.getMainLooper());
+                if (Build.VERSION.SDK_INT >= 31) {
+                    manager.requestLocationUpdates(provider,
+                            new LocationRequest.Builder(1000).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                                    .setMinUpdateIntervalMillis(500).setMinUpdateDistanceMeters(0).build(),
+                            getMainExecutor(), trackingListener);
+                } else {
+                    manager.requestLocationUpdates(provider, 1000, 0, trackingListener, Looper.getMainLooper());
+                }
                 Location last = manager.getLastKnownLocation(provider);
                 if (last != null && SystemClock.elapsedRealtimeNanos() - last.getElapsedRealtimeNanos() < 10_000_000_000L) {
                     trackingListener.onLocationChanged(last);
@@ -295,6 +306,19 @@ public final class MainActivity extends Activity {
             return;
         }
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // 안내 중 화면 유지
+    }
+
+    /**
+     * GPS와 융합 위치를 함께 받으므로, 이미 보낸 것보다 오래된 위치나
+     * 1초 안에 들어온 훨씬 부정확한 위치(예: GPS 직후의 기지국 위치)는 버려 화살표가 튀지 않게 합니다.
+     */
+    private boolean newerTrackedFix(Location location) {
+        if (lastTracked == null) return true;
+        long gapNanos = location.getElapsedRealtimeNanos() - lastTracked.getElapsedRealtimeNanos();
+        if (gapNanos <= 0) return false;
+        if (gapNanos < 1_000_000_000L && location.hasAccuracy() && lastTracked.hasAccuracy()
+                && location.getAccuracy() > lastTracked.getAccuracy() + 10) return false;
+        return true;   // 1초가 지나면 덜 정확한 위치라도 보내, GPS가 끊겨도 이동은 계속 보이게 합니다.
     }
 
     private void stopTrackingNow() {

@@ -55,6 +55,7 @@ let activePanel = 'planner';
 const PANELS = {planner: 'planner', routes: 'routesPanel', nav: 'navPanel'};
 function showPanel(name) {
     if (name === activePanel) return;
+    window.expandSheet?.(false);   // 접어 둔 시트는 화면이 바뀔 때 펼칩니다.
     const show = byId(PANELS[name]);
     const hide = byId(PANELS[activePanel]);
     activePanel = name;
@@ -133,6 +134,7 @@ function selectPoint(key, latlng, place, building, accuracy) {
     else if (!selected.start) mode('start');
     else mode(choosing);
     byId('go').disabled = !(selected.start && selected.destination);
+    window.updateSheetPeek?.();
 }
 
 // ───────── 현재 위치 찾기 ─────────
@@ -216,6 +218,9 @@ function clearRoutes() {
     routeDrawings = [];
     routeLayer?.clearLayers();
     byId('results').replaceChildren();
+    byId('routeNote').replaceChildren();
+    window.resetExplain?.();
+    window.resetClimate?.();
 }
 function formatTime(seconds) {
     const m = Math.floor(seconds / 60), s = seconds % 60;
@@ -252,19 +257,27 @@ function selectRoute(index) {
     });
     routeDrawings[index]?.group.eachLayer(layer => layer.bringToFront?.());
     for (const card of byId('results').children) card.setAttribute('aria-checked', String(Number(card.dataset.index) === index));
+    window.onRouteSelected?.(index);   // 현재 기온·CO₂ 막대도 고른 경로 값으로
+    window.updateSheetPeek?.();
 }
 function fitRoutes() {
     if (!routeDrawings.length) return;
     const bounds = L.featureGroup(routeDrawings.map(d => d.line)).getBounds();
     map.fitBounds(bounds, {paddingTopLeft: [56, 180], paddingBottomRight: [56, 72], maxZoom: 17});
 }
-// 쾌적 경로가 최단보다 빠르거나 짧게 나올 수도 있어(출발·도착 후보 정점이 다를 때) 부호에 맞게 표시합니다.
-function comparisonText(c) {
-    const t = c.additional_time_sec, d = c.additional_distance_m, parts = [];
-    if (t) parts.push(formatTime(Math.abs(t)) + (t > 0 ? ' 더 걸림' : ' 빠름'));
-    if (d) parts.push(Math.abs(d) + 'm ' + (d > 0 ? '더 김' : '짧음'));
-    if (c.avoided_uncomfortable_segments) parts.push('불쾌 구간 ' + c.avoided_uncomfortable_segments + '곳 회피');
-    return '쾌적 경로: ' + (parts.join(' · ') || '최단 경로와 시간·거리가 같음');
+const CRITERIA = {shortest: '최단', temperature: '온도', temperature_co2: '온도 + CO₂'};
+// 경로 결과 위에는 경로 기준(온도 / 온도 + CO₂)과 데이터 종류(실시간 / 가상 시나리오)만 보여 줍니다.
+// 왜 이 경로인지(시간·거리 차이, 시나리오 제한, 그늘 제외 등)는 추천 이유 창(explain.js)에서 설명합니다.
+function renderRouteChips(data) {
+    const chip = (text, kind) => {
+        const span = document.createElement('span');
+        span.className = 'chip ' + kind;
+        span.textContent = text;
+        return span;
+    };
+    byId('routeNote').replaceChildren(
+        chip(CRITERIA[data.route_mode] || data.route_mode, 'criterion'),
+        data.scenario ? chip('가상 시나리오', 'scenario') : chip('실시간', 'live'));
 }
 function renderRouteOptions(data, message) {
     const results = byId('results');
@@ -282,32 +295,37 @@ function renderRouteOptions(data, message) {
         const body = document.createElement('span'); body.className = 'body';
         const time = document.createElement('span'); time.className = 'time'; time.textContent = formatTime(route.estimated_time_sec);
         const meta = document.createElement('span'); meta.className = 'meta';
-        meta.textContent = route.distance_m + 'm · 센서 ' + (route.sensor_ids?.length || 0) + '개 · 추정 ' + estimated + '구간';
+        meta.textContent = route.distance_m + 'm · 센서 ' + (route.sensor_ids?.length || 0) + '개 · 추정 ' + estimated + '구간'
+            + (comfort && data.comparison?.same_route ? ' · 최단과 같은 길' : '');
         body.append(time, document.createElement('br'), meta);
         const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = comfort ? '쾌적' : '최단';
         card.append(swatch, body, tag);
         card.onclick = () => selectRoute(index);
         results.append(card);
     });
-    const c = data.comparison;
-    const scenario = data.scenario;
-    const note = c ? comparisonText(c) : (message && message !== 'success' ? message : '');
-    const missing = scenario?.unmapped_sensors?.length;
-    const scenarioNote = scenario ? '가상 시나리오 · ' + scenario.id
-        + (missing ? ' · 미연결 센서 ' + missing + '대' : '') : '';
-    const criteria = {shortest: '최단', temperature: '온도', temperature_co2: '온도 + CO₂'};
-    const criterion = criteria[data.route_mode];
-    const scenarioGas = scenario
-        ? (scenario.gas_type === 'eCO2'
-            ? (data.route_mode === 'temperature_co2' ? '가상 eCO2 반영' : 'eCO2 미반영 · 온도+CO₂ 모드에서 적용')
-            : '온도 전용 시나리오') : '';
-    byId('routeNote').textContent = [criterion, scenarioNote, scenarioGas, note].filter(Boolean).join(' | ');
-    if (data.route_mode !== 'shortest' && !shadeEnabled()) {
-        const routeNote = byId('routeNote');
-        routeNote.textContent = [routeNote.textContent, '그늘 제외'].filter(Boolean).join(' | ');
-    }
-    byId('startGuide').hidden = Boolean(scenario);
-    byId('startGuide').disabled = Boolean(scenario);
+    renderRouteChips(data);
+    window.prepareExplain?.(data, message);
+    window.prepareClimate?.(data);
+    // 가상 시나리오로 비교한 경로도 같은 길이므로 안내를 시작할 수 있습니다.
+    byId('startGuide').hidden = false;
+    byId('startGuide').disabled = !routes.length;
+}
+// 온도 기준에서는 최단·쾌적 경로를 항상 둘 다 보여 줍니다.
+// 이전 서버는 쾌적 경로가 최단과 같으면 최단 하나만 보내므로, 그때는 같은 경로를 쾌적 경로로도 보여 줍니다.
+// (쾌적 경로가 너무 오래 걸려 빠진 경우는 이전 서버가 경로를 보내지 않아 앱에서 만들 수 없습니다.)
+function withBothRoutes(data, message) {
+    if (data.route_mode === 'shortest' || data.routes.length !== 1 || /허용 범위/.test(message || '')) return data;
+    const [first] = data.routes;
+    const comfortable = {...first, route_id: first.route_id + '-comfortable', route_type: 'comfortable', route_mode: data.route_mode};
+    return {...data, routes: [first, comfortable], comparison: {additional_time_sec: 0, additional_distance_m: 0,
+        avoided_uncomfortable_segments: 0, avoided_segment_ids: [], same_route: true, within_time_limit: true,
+        recommended: 'comfortable'}};
+}
+// 먼저 보여 줄 경로: 서버가 알려 준 추천 경로, 없으면 쾌적 경로, 없으면 첫 경로
+function recommendedIndex(data) {
+    const type = data.comparison?.recommended || 'comfortable';
+    const index = data.routes.findIndex(r => r.route_type === type);
+    return index >= 0 ? index : Math.max(0, data.routes.findIndex(r => r.route_type === 'comfortable'));
 }
 // 설정의 '건물 그늘 반영'을 끄면 서버에 그늘을 무시하도록(shade_factor 1) 요청합니다.
 function shadeEnabled() { return localStorage.getItem('useShade') !== '0'; }
@@ -326,14 +344,14 @@ async function compare() {
         const payload = {...selected, route_mode: byId('routeMode').value};
         if (scenarioId) payload.scenario_id = scenarioId;
         withShadeOption(payload);
-        const {data, message} = await api('routes/recommend', payload);
+        const response = await api('routes/recommend', payload);
         if (revision !== pointRevision) return;
+        const message = response.message, data = withBothRoutes(response.data, message);
         routes = data.routes;
         drawRoutes();
         renderRouteOptions(data, message);
-        // 쾌적 경로가 있으면 먼저 보여 주고, 다른 경로는 흐리게 둡니다.
-        const comfortable = routes.findIndex(r => r.route_type === 'comfortable');
-        selectRoute(comfortable >= 0 ? comfortable : 0);
+        // 추천 경로를 먼저 보여 주고, 다른 경로는 흐리게 둡니다.
+        selectRoute(recommendedIndex(data));
         byId('tripStart').textContent = places.start;
         byId('tripEnd').textContent = places.destination;
         status.textContent = '';

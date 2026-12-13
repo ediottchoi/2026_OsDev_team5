@@ -9,6 +9,10 @@
 <script src="campus-boundary.js" defer></script>
 <script src="campus-buildings.js" defer></script>
 <script src="ui.js" defer></script>
+<script src="sheet.js" defer></script>
+<script src="popup.js" defer></script>
+<script src="explain.js" defer></script>
+<script src="climate.js" defer></script>
 <script src="nav.js" defer></script>
 <script src="settings.js" defer></script>
 <style>
@@ -85,7 +89,8 @@ p{margin:4px 0}
 body.navigating .float-top{display:none}
 .nav-banner{position:absolute;z-index:1000;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:14px;
     padding:14px 16px;border-radius:22px;background:#0f6e4d;color:#fff;box-shadow:var(--shadow)}
-.nav-banner.rerouting{background:#5b6b66}
+.nav-banner.warn{background:#5b6b66}
+.nav-banner.off-route{background:#b4570a}
 .nav-banner.arrived{background:var(--blue)}
 .nav-icon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);
     font-size:30px;font-weight:800;line-height:1}
@@ -103,8 +108,26 @@ body.navigating .float-top{display:none}
 
 /* ── 하단 시트 ── */
 #sheet{position:relative;z-index:1001;margin-top:-18px;max-height:52vh;overflow-y:auto;background:var(--surface);
-    border-radius:24px 24px 0 0;box-shadow:0 -4px 18px rgba(20,40,34,.12);padding:8px 16px 18px}
+    border-radius:24px 24px 0 0;box-shadow:0 -4px 18px rgba(20,40,34,.12);padding:0 16px 18px}
 .handle{width:40px;height:5px;border-radius:3px;background:#d5dcd9;margin:2px auto 10px}
+/* 시트 손잡이: 아래로 끌면 시트를 접어 지도를 넓게, 위로 끌거나 누르면 다시 펼칩니다. 스크롤해도 맨 위에 남습니다. */
+.sheet-grip{position:sticky;top:0;z-index:3;margin:0 -16px;padding:10px 0 10px;background:var(--surface);
+    border-radius:24px 24px 0 0;touch-action:none;cursor:grab}
+.sheet-grip .handle{margin:0 auto;transition:width .2s,background .2s}
+.sheet-grip:active .handle,#sheet.dragging .sheet-grip .handle{width:52px;background:#b9c3bf}
+.sheet-grip:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+#sheet.sizing{transition:height .28s cubic-bezier(.3,.7,.4,1)}
+#sheet.dragging{overflow:hidden}
+#sheet.collapsed{overflow:hidden;padding-bottom:12px}
+#sheet.collapsed .panel,#sheet.collapsed #trends{display:none}
+/* 접힌 시트: 한 줄 요약(선택한 경로 시간·거리 등). 누르거나 위로 밀면 펼칩니다. */
+.sheet-peek{display:none;align-items:center;gap:10px;width:100%;padding:8px 6px 2px;background:transparent;border-radius:14px;
+    text-align:left;font-weight:400;touch-action:none}
+#sheet.collapsed .sheet-peek{display:flex}
+.sheet-peek .dot{width:12px;height:12px;background:var(--peek,var(--accent))}
+.sheet-peek .text{flex:1;min-width:0;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-peek .hint{flex:none;font-size:12.5px;color:var(--sub)}
+.sheet-peek svg{flex:none;color:var(--accent)}
 /* 패널 전환: 경로 설정이 내려가고 경로 결과가 올라옵니다 */
 .panel{transition:transform .26s cubic-bezier(.3,.7,.4,1),opacity .22s ease}
 .panel.out{transform:translateY(48px);opacity:0}
@@ -156,6 +179,25 @@ button.ghost{background:#fff;box-shadow:var(--shadow-sm);padding:7px 14px;font-s
 .route-option[aria-checked=true] .swatch{background:var(--route)}
 .route-option[aria-checked=true] .tag{background:var(--route);color:#fff}
 .route-option[aria-checked=false] .time{color:#7b8783}
+/* 경로 기준·데이터 종류 칩 */
+.route-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 2px 10px}
+.route-chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;
+    background:#eef1f0;color:#3c4945}
+.chip.criterion{background:var(--accent-soft);color:#0b6b46}
+.chip.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s ease-in-out infinite}
+.chip.scenario{background:#fff4d6;color:#8a5a00}
+/* 팝업 열기 막대: 결과 시트 맨 아래, 누르거나 위로 밀어 올리면 열립니다 */
+.popup-peek{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:11px 12px 11px 12px;border-radius:18px;
+    background:#f3f8f5;border:1px solid #dcece4;text-align:left;font-weight:400;touch-action:pan-x}
+.popup-peek .peek-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;
+    box-shadow:var(--shadow-sm);font-size:17px}
+.popup-peek .peek-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.popup-peek b{font-size:14.5px}
+.popup-peek small{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popup-peek small:empty{display:none}
+.popup-peek .peek-chev{flex:none;color:var(--accent);animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
 button.guide{width:100%;margin-top:12px;padding:14px;font-size:16px}
 button.guide.stop{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
 #trends{margin-top:14px;padding:14px;border-radius:18px;background:#f7f9f8}
@@ -205,6 +247,63 @@ canvas{width:100%;max-width:550px}
 .switch:checked{background:var(--accent)}.switch:checked::after{left:23px}
 input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-color:var(--accent);margin-top:8px}
 .inline{display:flex;gap:6px;align-items:center}.inline input{min-width:0;flex:1}
+/* ── 아래에서 올라오는 팝업(추천 이유 · 현재 기온·CO₂) ── */
+.popup-backdrop{position:fixed;inset:0;z-index:1500;background:rgba(20,30,27,.38);opacity:0;transition:opacity .25s ease}
+.popup-backdrop.open{opacity:1}
+.popup{position:fixed;left:0;right:0;bottom:0;z-index:1501;max-height:86vh;display:flex;flex-direction:column;
+    background:var(--surface);border-radius:26px 26px 0 0;box-shadow:0 -6px 28px rgba(20,40,34,.22);
+    transform:translateY(100%);transition:transform .3s cubic-bezier(.3,.7,.4,1);padding-bottom:env(safe-area-inset-bottom)}
+.popup.open{transform:translateY(0)}
+.popup.dragging{transition:none}
+.popup:focus{outline:none}
+.popup-grip{flex:none;padding:10px 0 4px;touch-action:none}
+.popup-grip .handle{margin:0 auto}
+.popup-body{overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 22px;word-break:keep-all;overflow-wrap:break-word}
+.popup-head{display:flex;align-items:center;gap:12px}
+.popup-badge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent-soft);font-size:22px}
+.popup h2{margin:0;font-size:19.5px;line-height:1.3}
+.explain-lead{margin:12px 0 14px;color:#3c4945;font-size:15px;line-height:1.55}
+.explain-reasons{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.explain-reasons li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#f3f8f5;font-size:15px;line-height:1.45}
+.explain-reasons .ico{flex:none;width:26px;text-align:center;font-size:19px}
+.explain-reasons li.cost{background:#f5f6f6;color:#3c4945}
+.popup-detail{margin-top:22px;padding-top:16px;border-top:1px dashed #cfd8d4}
+.popup-detail h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:700}
+.num-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.num-table th,.num-table td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.num-table th:first-child,.num-table td:first-child{text-align:left;color:var(--sub);font-weight:600;white-space:normal}
+.num-table thead th{font-size:12px;color:var(--sub);font-weight:700}
+.num-table thead th.pick{color:var(--accent)}
+.num-table td.better{color:var(--accent);font-weight:800}
+.facts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:5px;font-size:12.5px;color:var(--sub);line-height:1.5}
+.facts li{position:relative;padding-left:12px}
+.facts li::before{content:'·';position:absolute;left:2px;font-weight:800}
+.popup-close{width:100%;margin-top:18px;padding:13px;font-size:15.5px}
+.popup-head-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.popup-sub{font-size:12.5px;color:var(--sub)}
+.popup-sub:empty{display:none}
+/* 현재 기온·CO₂ 창 */
+.popup-peek+.popup-peek{margin-top:8px}
+.popup-peek.climate{background:#f2f6fd;border-color:#dce6f7}
+.popup-peek.climate .peek-chev{color:var(--blue)}
+.climate-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.climate-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:14px;border-radius:18px;background:#f3f8f5}
+.climate-tile+.climate-tile{background:#f2f6fd}
+.climate-tile .label{font-size:12.5px;color:var(--sub);font-weight:700}
+.climate-tile .value{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.climate-tile .value small{margin-left:3px;font-size:14px;font-weight:700;color:var(--sub)}
+.climate-tile .feel{margin-top:4px;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--accent-soft);color:#0b6b46}
+.climate-tile .feel.caution{background:#fff4d6;color:#8a5a00}
+.climate-tile .feel.bad{background:#ffe5e2;color:#b3261e}
+.climate-tile .feel.none{background:#eef1f0;color:var(--sub)}
+.climate-tile .note{margin-top:4px;font-size:12px;color:var(--sub)}
+.climate-routes{display:grid;gap:6px;margin-top:12px}
+.climate-route{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;background:#fff;
+    border:1.5px solid var(--line);font-weight:400;font-size:14px;text-align:left}
+.climate-route .sw{flex:none;width:10px;height:10px;border-radius:50%;background:var(--route)}
+.climate-route .name{flex:1;font-weight:700}
+.climate-route .vals{color:#3c4945;font-variant-numeric:tabular-nums;white-space:nowrap}
+.climate-route[aria-checked=true]{border-color:var(--route);background:color-mix(in srgb,var(--route) 7%,#fff)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2100;background:#26302d;color:#fff;
     padding:10px 18px;border-radius:999px;font-size:13.5px;box-shadow:var(--shadow);white-space:nowrap}
 </style>
@@ -214,7 +313,7 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
     <div id="map" aria-label="캠퍼스 지도"></div>
     <div class="float-top">
         <button id="topPanel" type="button" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
-            <span class="title"><span class="logo" aria-hidden="true">✿</span>
+            <span class="title"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12.00,11.48L15.65,6.45Q16.35,5.51 15.01,4.36L12.00,5.65L8.99,4.36Q7.65,5.51 8.35,6.45ZM12.69,11.98L18.60,13.90Q19.71,14.27 20.39,12.64L18.23,10.18L18.53,6.91Q17.02,6.00 16.34,6.95ZM12.43,12.78L12.43,19.00Q12.42,20.17 14.17,20.31L15.85,17.50L19.04,16.77Q19.45,15.06 18.34,14.71ZM11.57,12.78L5.66,14.71Q4.55,15.06 4.96,16.77L8.15,17.50L9.83,20.31Q11.58,20.17 11.57,19.00ZM11.31,11.98L7.66,6.95Q6.98,6.00 5.47,6.91L5.77,10.18L3.61,12.64Q4.29,14.27 5.40,13.90Z"/></svg></span>
                 <span class="h1">캠퍼스 쾌적 경로<span class="sub">충북대학교 개신캠퍼스</span></span>
                 <span class="gear" aria-hidden="true">⚙</span></span>
         </button>
@@ -233,7 +332,15 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
 </div>
 
 <section id="sheet" aria-label="길찾기">
-    <div class="handle" aria-hidden="true"></div>
+    <div id="sheetGrip" class="sheet-grip" role="button" tabindex="0" aria-controls="sheet" aria-expanded="true"
+        aria-label="아래 시트 접기·펼치기"><div class="handle"></div></div>
+    <!-- 시트를 접었을 때만 보이는 한 줄 요약 -->
+    <button id="sheetPeek" class="sheet-peek" type="button" aria-label="아래 시트 펼치기">
+        <span class="dot" aria-hidden="true"></span><span id="sheetPeekText" class="text"></span>
+        <span class="hint">올려서 보기</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 14.5l6-6 6 6" fill="none"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
 
     <!-- 경로 설정 패널: 출발·도착 입력 -->
     <div id="planner" class="panel">
@@ -269,9 +376,24 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
             </button>
             <button id="editTripButton" class="ghost" type="button">변경</button>
         </div>
-        <p id="routeNote" class="route-note"></p>
+        <!-- 경로 기준(온도 / 온도 + CO₂)과 데이터 종류(실시간 / 가상 시나리오)만 표시합니다. 추천 이유는 아래 창에서 봅니다. -->
+        <div id="routeNote" class="route-chips" aria-label="경로 기준과 데이터"></div>
         <div id="results" class="route-options" role="radiogroup" aria-label="경로 선택"></div>
         <button id="startGuide" class="primary guide" type="button">이 경로로 안내 시작</button>
+        <!-- 추천 이유: 누르거나 위로 밀어 올리면 설명 창이 열립니다 -->
+        <button id="explainOpen" class="popup-peek" type="button" aria-haspopup="dialog" aria-controls="explain" hidden>
+            <span class="peek-icon" aria-hidden="true">💡</span>
+            <span class="peek-text"><b>이 경로를 추천한 이유</b><small id="explainPeek"></small></span>
+            <svg class="peek-chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <!-- 현재 기온·CO₂: 선택한 경로의 평균 기온과 CO₂를 따로 보여 주는 창 -->
+        <button id="climateOpen" class="popup-peek climate" type="button" aria-haspopup="dialog" aria-controls="climate" hidden>
+            <span class="peek-icon" aria-hidden="true">🌡️</span>
+            <span class="peek-text"><b>지금 이 길의 기온 · CO₂</b><small id="climatePeek"></small></span>
+            <svg class="peek-chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
     </div>
 
     <!-- 길 안내 패널: 남은 시간·거리, 도착 예정, 종료 -->
@@ -383,6 +505,43 @@ input[type=range]{width:100%;padding:0;border:0;background:transparent;accent-co
     </div>
     <p class="muted" style="text-align:center;margin:6px 0 28px">앱 버전 <span id="sVersion"></span></p>
 </div>
+<!-- 추천 이유 창: 위에는 쉬운 설명, 아래에는 자세한 수치 -->
+<div id="popupBackdrop" class="popup-backdrop" hidden></div>
+<section id="explain" class="popup" role="dialog" aria-modal="true" aria-labelledby="explainTitle" hidden>
+    <div id="explainGrip" class="popup-grip" aria-hidden="true"><div class="handle"></div></div>
+    <div id="explainBody" class="popup-body">
+        <div class="popup-head"><span id="explainBadge" class="popup-badge" aria-hidden="true">🌿</span>
+            <h2 id="explainTitle"></h2></div>
+        <p id="explainLead" class="explain-lead"></p>
+        <ul id="explainReasons" class="explain-reasons"></ul>
+        <div class="popup-detail">
+            <h3>자세한 수치</h3>
+            <table id="explainTable" class="num-table"></table>
+            <ul id="explainFacts" class="facts"></ul>
+        </div>
+        <button id="explainClose" class="primary popup-close" type="button">확인</button>
+    </div>
+</section>
+<!-- 현재 기온·CO₂ 창: 위에는 큰 숫자, 아래에는 계산 방법 -->
+<section id="climate" class="popup" role="dialog" aria-modal="true" aria-labelledby="climateTitle" hidden>
+    <div id="climateGrip" class="popup-grip" aria-hidden="true"><div class="handle"></div></div>
+    <div id="climateBody" class="popup-body">
+        <div class="popup-head"><span class="popup-badge" aria-hidden="true">🌡️</span>
+            <span class="popup-head-text"><h2 id="climateTitle"></h2><small id="climateSub" class="popup-sub"></small></span></div>
+        <div class="climate-tiles">
+            <div id="climateTemp" class="climate-tile"><span class="label">평균 기온</span><b class="value"></b>
+                <span class="feel"></span><small class="note"></small></div>
+            <div id="climateCo2" class="climate-tile"><span class="label">평균 CO₂</span><b class="value"></b>
+                <span class="feel"></span><small class="note"></small></div>
+        </div>
+        <div id="climateRoutes" class="climate-routes" role="radiogroup" aria-label="경로별 기온과 CO₂" hidden></div>
+        <div class="popup-detail">
+            <h3>어떻게 계산했나요</h3>
+            <ul id="climateFacts" class="facts"></ul>
+        </div>
+        <button id="climateClose" class="primary popup-close" type="button">확인</button>
+    </div>
+</section>
 <div id="toast" role="status" hidden></div>
 </body></html>
 

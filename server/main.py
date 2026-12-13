@@ -634,14 +634,17 @@ def recommend(request: RouteRequest):
     comfort = graph.route(seconds[0],seconds[1],weights,app.state.astar)
     second = route(comfort,"comfortable")
     delta = second["estimated_time_sec"]-first["estimated_time_sec"]
-    if shortest[1]==comfort[1] or delta>max(300,first["estimated_time_sec"]*.3):
-        reason = (same_route_reason([costs[e] for e in shortest[1]]) if shortest[1]==comfort[1]
-                  else "쾌적 경로의 추가 시간이 허용 범위를 초과합니다.")
-        return ok(result,reason)
+    # 온도 기준에서는 최단·쾌적 경로를 항상 함께 돌려줍니다. 둘이 같거나 쾌적 경로가 너무 오래 걸리면
+    # message에 이유를 담고, comparison.recommended로 먼저 보여 줄 경로를 알려 줍니다.
+    same = shortest[1]==comfort[1]
+    within = delta<=max(300,first["estimated_time_sec"]*.3)
+    reason = (same_route_reason([costs[e] for e in shortest[1]]) if same
+              else "success" if within else "쾌적 경로의 추가 시간이 허용 범위를 초과합니다.")
     avoided = [e for e in shortest[1] if e not in comfort[1] and costs[e]["comfort_level"]=="uncomfortable"]
     return ok(dict(result,routes=[first,second],comparison=dict(additional_time_sec=delta,
         additional_distance_m=second["distance_m"]-first["distance_m"],
-        avoided_uncomfortable_segments=len(avoided),avoided_segment_ids=avoided)))
+        avoided_uncomfortable_segments=len(avoided),avoided_segment_ids=avoided,
+        same_route=same,within_time_limit=within,recommended="comfortable" if within else "shortest")),reason)
 
 
 

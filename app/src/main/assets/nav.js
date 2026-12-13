@@ -1,11 +1,11 @@
-// 길 안내: 실시간 위치를 경로 위 화살표로 보여 주고, 다음 회전을 안내하며, 경로를 벗어나면 현재 위치에서 다시 탐색합니다.
+// 길 안내: 휴대폰이 받은 실제 위치(위도·경도)에 화살표를 그리고, 경로 위 진행 거리로 다음 회전을 안내합니다.
+// 경로를 벗어나면 "경로를 벗어났어요"를 알리고 남은 시간·도착 예정만 다시 계산합니다. 경로는 바꾸지 않습니다(자동 재탐색 없음).
 // 위치는 네이티브(MainActivity.startTracking)가 1초마다 receiveTrackedLocation(위도, 경도, 오차, 방향, 속도)으로 보냅니다.
 const NAV = {
-    SNAP_M: 25,               // 경로에서 이 거리 안이면 화살표를 경로 위에 붙입니다.
+    SNAP_M: 25,               // 경로에서 이 거리 안이면 경로 위를 걷는 것으로 보고 진행 거리를 갱신합니다.
     OFF_ROUTE_M: 35,          // 이 거리(+ GPS 오차의 절반)를 넘으면 이탈 후보
-    OFF_FIXES: 2,             // 이탈 후보가 연속 이 횟수면 재탐색(오차로 한 번 튄 위치는 무시)
-    FAR_OFF_M: 80,            // 이만큼 멀어지면 바로 재탐색
-    REROUTE_COOLDOWN_MS: 8000,
+    OFF_FIXES: 2,             // 이탈 후보가 연속 이 횟수면 이탈 안내(오차로 한 번 튄 위치는 무시)
+    FAR_OFF_M: 80,            // 이만큼 멀어지면 바로 이탈 안내
     ARRIVE_M: 15,
     TURN_DEG: 35,             // 이보다 크게 꺾이는 지점을 회전으로 안내
     FOLLOW_ZOOM: 17.5,
@@ -94,19 +94,22 @@ function setBanner(icon, main, sub, tone = '') {
     byId('navMain').textContent = main;
     byId('navSub').textContent = sub || '';
 }
-function updatePanel(nav) {
-    const remain = Math.max(0, nav.track.total - nav.along);
-    const seconds = nav.track.total ? Math.round(nav.route.estimated_time_sec * remain / nav.track.total) : 0;
+// 남은 거리(m)를 경로의 예상 걷기 속도로 시간으로 바꿉니다. 경로를 벗어났을 때는 돌아갈 거리까지 더해 다시 계산합니다.
+function updatePanel(nav, remain = Math.max(0, nav.track.total - nav.along), offRoute = false) {
+    const pace = nav.track.total ? nav.route.estimated_time_sec / nav.track.total : 0;   // 초/m
+    const seconds = Math.round(remain * pace);
     byId('navRemainTime').textContent = nav.arrived ? '도착' : Math.max(1, Math.round(seconds / 60)) + '분';
     byId('navRemainDist').textContent = nav.arrived ? '' : formatDistance(remain);
-    byId('navArrive').textContent = nav.arrived ? '' : clockFormat.format(Date.now() + seconds * 1000) + ' 도착 예정';
+    byId('navArrive').textContent = nav.arrived ? ''
+        : clockFormat.format(Date.now() + seconds * 1000) + ' 도착 예정' + (offRoute ? ' · 이탈 거리 포함' : '');
+    window.updateSheetPeek?.();
 }
 function arrowIcon() {
     return L.divIcon({className: 'nav-arrow', iconSize: [34, 34], html:
         '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#fff"/>'
         + '<path d="M17 6 L26.5 26 L17 21 L7.5 26 Z" fill="#2f6fe4" stroke="#1c4fb3" stroke-width="1"/></svg>'});
 }
-function drawProgress(nav, position, heading) {
+function drawProgress(nav, position, heading, accuracy = 0) {
     const split = Math.max(0, Math.min(nav.along, nav.track.total));
     const cut = nav.track.pointAt(split);
     let i = 1;
@@ -116,6 +119,7 @@ function drawProgress(nav, position, heading) {
     nav.casingLine.setLatLngs(remaining);
     nav.remainingLine.setLatLngs(remaining);
     nav.arrow.setLatLng(position);
+    nav.accuracyCircle.setLatLng(position).setRadius(Math.min(accuracy || 0, 100));
     const svg = nav.arrow.getElement()?.querySelector('svg');
     if (svg) svg.style.transform = 'rotate(' + Math.round(heading) + 'deg)';
     nav.position = position;
@@ -141,17 +145,21 @@ function recenterNavigation() {
     followCamera(nav);
 }
 
-// ───────── 시작 / 위치 갱신 / 재탐색 / 도착 / 종료 ─────────
+// ───────── 시작 / 위치 갱신 / 경로 이탈 안내 / 도착 / 종료 ─────────
 function startNavigation(route) {
     if (window.navigation) endNavigation(false);
     const color = ROUTE_COLORS[route.route_type] || '#2f6fe4';
-    const nav = {route, track: buildTrack(route), along: 0, offCount: 0, lastReroute: 0, reroutes: 0,
-        rerouting: false, following: true, arrived: false, lastFix: null};
+    const nav = {route, track: buildTrack(route), along: 0, offCount: 0, offRoute: false,
+        following: true, arrived: false, lastFix: null};
     nav.layer = L.layerGroup().addTo(map);
     nav.passedLine = L.polyline([], {color: '#9aa5a1', weight: 6, opacity: .85, lineCap: 'round'}).addTo(nav.layer);
     nav.casingLine = L.polyline([], {color: '#fff', weight: 11, lineCap: 'round'}).addTo(nav.layer);
     nav.remainingLine = L.polyline([], {color, weight: 7, lineCap: 'round', lineJoin: 'round'}).addTo(nav.layer);
-    nav.arrow = L.marker(nav.track.pts[0], {icon: arrowIcon(), pane: 'pins', interactive: false, keyboard: false}).addTo(nav.layer);
+    nav.accuracyCircle = L.circle(nav.track.pts[0], {radius: 0, stroke: false, fillColor: '#2f6fe4', fillOpacity: .14,
+        interactive: false}).addTo(nav.layer);
+    // 첫 위치를 받기 전에는 화살표를 숨겨, 출발점에 가짜 위치가 보이지 않게 합니다.
+    nav.arrow = L.marker(nav.track.pts[0], {icon: arrowIcon(), pane: 'pins', interactive: false, keyboard: false, opacity: 0})
+        .addTo(nav.layer);
     window.navigation = nav;
     routeLayer.clearLayers();              // 다른 경로는 숨기고 안내 경로만 보여 줍니다.
     myLocationLayer?.remove();
@@ -179,18 +187,26 @@ window.receiveTrackedLocation = (lat, lng, accuracy, bearing, speed) => {
     const onRoute = proj.dist <= NAV.SNAP_M + slack;
     nav.offCount = proj.dist > NAV.OFF_ROUTE_M + slack ? nav.offCount + 1 : 0;
     if (onRoute) nav.along = proj.along;
-    const heading = onRoute ? proj.heading
-        : bearing >= 0 && speed > 0.5 ? bearing
+    // 걷는 중이면 휴대폰이 알려 준 실제 진행 방향, 멈춰 있으면 경로 방향(경로 밖이면 마지막 이동 방향)
+    const heading = bearing >= 0 && speed > 0.8 ? bearing
+        : onRoute ? proj.heading
         : nav.lastFix && nav.lastFix.distanceTo(here) > 2 ? bearingOf(nav.lastFix, here) : proj.heading;
+    if (!nav.lastFix) nav.arrow.setOpacity(1);
     nav.lastFix = here;
-    drawProgress(nav, onRoute ? proj.point : here, heading);
-    updatePanel(nav);
+    // 화살표는 경로에 붙이지 않고 받은 좌표 그대로 그립니다(걷는 대로 움직임). 지나온 구간 표시는 경로 위 진행 거리로 나눕니다.
+    drawProgress(nav, here, heading, accuracy);
     const destination = L.latLng(selected.destination.latitude, selected.destination.longitude);
+    // 한 번 벗어나면 경로 가까이(SNAP_M) 돌아올 때까지 이탈 안내를 유지합니다(경계에서 깜빡이지 않게).
+    const off = nav.offRoute ? !onRoute : nav.offCount >= NAV.OFF_FIXES || proj.dist > NAV.FAR_OFF_M + slack;
     if ((onRoute && nav.track.total - nav.along <= NAV.ARRIVE_M) || here.distanceTo(destination) <= NAV.ARRIVE_M) {
         arrive(nav);
-    } else if (nav.offCount >= NAV.OFF_FIXES || proj.dist > NAV.FAR_OFF_M + slack) {
-        reroute(nav, here);
-    } else if (!nav.rerouting) {
+    } else if (off) {
+        showOffRoute(nav, proj.dist);
+        // 경로는 그대로 두고 시간만 다시 계산: 가장 가까운 경로 지점까지 돌아가는 거리 + 그 지점부터 남은 경로
+        updatePanel(nav, proj.dist + Math.max(0, nav.track.total - proj.along), true);
+    } else {
+        if (nav.offRoute) backOnRoute(nav);
+        updatePanel(nav);
         const step = nextInstruction(nav);
         setBanner(step.icon, step.main, step.sub);
     }
@@ -199,50 +215,29 @@ window.receiveTrackedLocation = (lat, lng, accuracy, bearing, speed) => {
 
 window.receiveTrackingError = message => {
     if (!window.navigation) return;
-    setBanner('!', '현재 위치를 받을 수 없어요', message, 'rerouting');
+    setBanner('!', '현재 위치를 받을 수 없어요', message, 'warn');
 };
 
-async function reroute(nav, here) {
-    if (nav.rerouting || Date.now() - nav.lastReroute < NAV.REROUTE_COOLDOWN_MS) return;
-    if (!inServiceArea(here)) {
-        setBanner('!', '경로를 벗어났어요', '캠퍼스 반경 1km 안으로 돌아오면 다시 안내합니다', 'rerouting');
-        return;
+// 경로 이탈: 경로를 다시 찾지 않고 알리기만 합니다. 안내 경로(지도의 선)는 그대로 둡니다.
+function showOffRoute(nav, distance) {
+    if (!nav.offRoute) {
+        nav.offRoute = true;
+        notify('경로를 벗어났어요');
     }
-    nav.rerouting = true;
-    nav.lastReroute = Date.now();
-    setBanner('⟳', '경로를 다시 찾는 중…', '현재 위치에서 새 경로를 계산합니다', 'rerouting');
-    try {
-        const start = {latitude: here.lat, longitude: here.lng};
-        const routeMode = nav.route.route_mode || (nav.route.route_type === 'shortest' ? 'shortest' : 'temperature');
-        const {data} = await api('routes/recommend', withShadeOption({start, destination: selected.destination, route_mode: routeMode}));
-        if (window.navigation !== nav) return;
-        const next = data.routes.find(r => r.route_type === nav.route.route_type) || data.routes[0];
-        nav.route = next;
-        nav.track = buildTrack(next);
-        nav.along = 0;
-        nav.offCount = 0;
-        nav.reroutes++;
-        routes = data.routes;
-        selectedRoute = routes.indexOf(next);
-        selected.start = start;              // 이후 "변경"·종료 화면에서도 새 출발지를 씁니다.
-        places.start = '내 위치';
-        byId('tripStart').textContent = places.start;
-        byId('navNote').textContent = '경로를 벗어나 현재 위치에서 다시 안내합니다 (재탐색 ' + nav.reroutes + '회)';
-        drawProgress(nav, here, nav.track.pts[1] ? bearingOf(nav.track.pts[0], nav.track.pts[1]) : 0);
-        updatePanel(nav);
-        const step = nextInstruction(nav);
-        setBanner(step.icon, step.main, step.sub);
-    } catch (error) {
-        if (window.navigation === nav) setBanner('!', '경로를 다시 찾지 못했어요', error.message, 'rerouting');
-    } finally {
-        nav.rerouting = false;
-    }
+    setBanner('!', '경로를 벗어났어요', '안내 경로까지 약 ' + formatDistance(distance), 'off-route');
+    byId('navNote').textContent = '경로는 그대로예요. 남은 시간은 돌아갈 거리까지 넣어 다시 계산했고, 경로로 돌아오면 이어서 안내해요.';
+}
+function backOnRoute(nav) {
+    nav.offRoute = false;
+    nav.offCount = 0;
+    byId('navNote').textContent = '';
+    notify('경로로 돌아왔어요');
 }
 
 function arrive(nav) {
     nav.arrived = true;
     nav.along = nav.track.total;
-    drawProgress(nav, nav.track.pts[nav.track.pts.length - 1], 0);
+    drawProgress(nav, nav.lastFix || nav.track.pts[nav.track.pts.length - 1], 0);
     updatePanel(nav);
     setBanner('●', '목적지에 도착했습니다', places.destination, 'arrived');
     byId('endGuide').textContent = '안내 마치기';
@@ -265,8 +260,7 @@ function endNavigation(backToRoutes = true) {
     try { CampusBluetooth.stopTracking(); } catch (error) { console.warn(error); }
     try { CampusBluetooth.endRoute(); } catch (error) { console.warn(error); }
     if (!backToRoutes) return;
-    drawRoutes();                                   // 재탐색으로 바뀐 경로까지 반영해 경로 결과 화면으로 돌아갑니다.
-    renderRouteOptions({comparison: null}, nav.reroutes ? '안내 중 경로를 다시 찾았습니다.' : '');
+    drawRoutes();                                   // 안내 전 경로 결과 화면(카드·칩·팝업 그대로)으로 돌아갑니다.
     selectRoute(Math.max(0, selectedRoute));
     showPanel('routes');
     notify('길 안내를 종료했습니다.');

@@ -8,8 +8,8 @@ android {
         applicationId 'kr.ac.chungbuk.comfort'
         minSdk 29
         targetSdk 35
-        versionCode 4
-        versionName '0.4'
+        versionCode 8
+        versionName '0.8'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
