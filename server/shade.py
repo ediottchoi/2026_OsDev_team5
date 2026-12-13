@@ -162,19 +162,27 @@ def shade_fractions(graph, timestamp, cfg):
 def shade_multiplier(shade_fraction, temp, cfg, factor=None):
     """기온에 따라 더우면 그늘, 추우면 햇볕을 선호하도록 구간 비용에 곱할 배수와 선호 방향.
 
-    더울 때(온도 ≥ 주의 상한, 기본 28℃): 1 + (sun_factor − 1) × 햇볕 비율
-    추울 때(온도 ≤ 쾌적 하한, 기본 5℃): 1 + (shadow_factor − 1) × 그늘 비율
+    더울 때(기온 > hot_start_c, 기본 20℃): 햇볕 구간에 배수를 곱하고, hot_full_c(25℃)에서 sun_factor(1.2)가 됩니다.
+      1 + (sun_factor − 1) × min(1, (기온 − 20) ÷ 5) × 햇볕 비율
+    추울 때(기온 < cold_start_c, 기본 15℃): 그늘 구간에 배수를 곱하고, cold_full_c(5℃)에서 shadow_factor(1.2)가 됩니다.
+      1 + (shadow_factor − 1) × min(1, (15 − 기온) ÷ 10) × 그늘 비율
+    15~20℃에서는 그늘을 따지지 않습니다. 경계에서 갑자기 바뀌지 않도록 기온에 따라 서서히 커집니다.
+    근거: 한국인이 쾌적하다고 느끼는 체감 온도는 UTCI 18~24℃(대구·창원 현장 조사)이고, 햇볕은 체감 온도를
+    약 4℃ 올립니다(24 − 4 = 20℃). 보행자는 기온 25℃ 무렵부터 그늘을 찾습니다. 추위 쪽은 근거가 약해 완만하게 둡니다.
     factor를 주면 sun_factor·shadow_factor 대신 그 값을 씁니다(1이면 그늘 무시).
     """
     if shade_fraction is None or temp is None:
         return 1.0, None
-    _, cool, warm, _ = cfg.get("comfort_thresholds", [0, 5, 28, 33])
     options = cfg.get("shade", {})
-    if temp >= warm:
+    hot_start, hot_full = float(options.get("hot_start_c", 20.0)), float(options.get("hot_full_c", 25.0))
+    cold_start, cold_full = float(options.get("cold_start_c", 15.0)), float(options.get("cold_full_c", 5.0))
+    if temp > hot_start:
         preference, strength, avoided = "shade", options.get("sun_factor", 1.2), 1 - shade_fraction
-    elif temp <= cool:
+        ramp = min(1.0, (temp - hot_start) / max(hot_full - hot_start, 1e-9))
+    elif temp < cold_start:
         preference, strength, avoided = "sun", options.get("shadow_factor", 1.2), shade_fraction
+        ramp = min(1.0, (cold_start - temp) / max(cold_start - cold_full, 1e-9))
     else:
         return 1.0, None
     strength = max(1.0, float(strength if factor is None else factor))
-    return 1 + (strength - 1) * avoided, preference
+    return 1 + (strength - 1) * ramp * avoided, preference
