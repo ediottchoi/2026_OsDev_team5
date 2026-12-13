@@ -101,10 +101,10 @@ $env:CAMPUS_SETTINGS = "settings.demo.json"; .\.venv\Scripts\python.exe -m uvico
 
 - 서버는 `server/osm/buildings.json`(OpenStreetMap 건물 448동의 윤곽·높이·층수, © OpenStreetMap contributors, ODbL)과 태양 위치로 건물 그림자를 계산해 구간마다 그늘 비율(0~1)을 구합니다. 10분마다 다시 계산하며 한 번에 약 0.1초 걸립니다. 높이는 `height` → `levels`×3.5m → 기본값(온실·창고 4m, 그 외 10m) 순서로 정합니다. 해가 고도 3° 아래이면(밤) 반영하지 않습니다.
 - 더울 때(구간 온도 ≥ 28℃)는 햇볕 구간을, 추울 때(≤ 5℃)는 그늘 구간을 피하도록 쾌적 경로 비용에 배수를 더 곱합니다. 그 사이 기온에서는 그늘을 반영하지 않습니다.
-  - 더울 때: `1 + (sun_factor − 1) × 햇볕 비율`, 기본 `sun_factor` 2.0
-  - 추울 때: `1 + (shadow_factor − 1) × 그늘 비율`, 기본 `shadow_factor` 1.5
+  - 더울 때: `1 + (sun_factor − 1) × 햇볕 비율`, 기본 `sun_factor` 1.2
+  - 추울 때: `1 + (shadow_factor − 1) × 그늘 비율`, 기본 `shadow_factor` 1.2
   - 그늘 배수는 온도 비용에만 곱합니다. `온도 + CO₂` 기준에서는 `보행 시간 × (온도 배수 × 그늘 배수 + CO₂ 벌점)`으로, CO₂ 벌점은 그늘과 상관없이 그대로 더합니다.
-- 설정: `settings.local.json`의 `"shade": {"enabled": true, "sun_factor": 2.0, "shadow_factor": 1.5}`. `enabled: false`이면 끕니다. 경로 요청에 `shade_factor`(1~4)를 보내면 그 요청만 두 배수를 그 값으로 바꾸며, 1이면 그늘을 무시합니다.
+- 설정: `settings.local.json`의 `"shade": {"enabled": true, "sun_factor": 1.2, "shadow_factor": 1.2}`. `enabled: false`이면 끕니다. 경로 요청에 `shade_factor`(1~4)를 보내면 그 요청만 두 배수를 그 값으로 바꾸며, 1이면 그늘을 무시합니다.
 - 구간 응답에 `shade_fraction`, `shade_preference`(`shade`·`sun`·null), `comfort_multiplier`, `shade_multiplier`가, 경로 응답에 `shaded_distance_m`(그늘 구간 길이 합)이 추가됩니다. 시연 시나리오에도 같은 방식으로 적용됩니다.
 - 기본 배수 2.0·1.5는 가정값입니다. 나무 그늘은 반영하지 않으므로 여름 한낮(태양 고도 60° 이상)에는 효과가 작습니다.
 - **시나리오 해 시각**: 시나리오 CSV의 선택 열 `sun_time`(예: `2026-07-20T14:00`, 한국 시간)을 적으면 그 시나리오는 그 시각의 해 위치로 그림자를 계산합니다. 12월에도 "폭염 시연"을 여름 해 기준으로 보여줄 수 있습니다. 비워 두면 지금 시각의 해를 씁니다. 예제 CSV에는 시나리오 이름의 시각을 적어 두었습니다.
