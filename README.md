@@ -17,8 +17,10 @@ py -3 -m venv .venv
 `server/settings.local.json`을 UTF-8로 만들고 공용 센서 API 주소와 팀 키를 입력합니다. `sensor_api`가 없으면 센서 동기화가 시작되지 않아 센서 좌표와 측정값이 들어오지 않습니다. 최신 조회는 키가 없어도 실행됩니다. 과거 조회와 누락 복구, 보정 모델 입력에는 키가 필요합니다.
 
 ```json
-{"sensor_api":"http://203.255.81.72:10021","api_key":"발급받은 팀 키"}
+{"sensor_api":"http://203.255.81.72:10021","api_key":"발급받은 팀 키","kma_api_key":"기상청 API허브 인증키"}
 ```
+
+`server/settings.local.json.example`을 복사해 `settings.local.json`으로 만들고 키를 채우세요. 키 값은 GitHub에 올리지 않으므로(`.gitignore`) 팀 단톡방에서 받아 각자 넣습니다.
 
 API에 접속할 수 없는 환경에서 오프라인 검증을 할 때는 같은 파일에 `"sync": false`를 추가합니다. 기본 DB는 `server/data/campus.sqlite3`입니다. 다른 위치를 쓰려면 같은 설정에 `database`를 추가합니다. 절대 경로를 JSON에 넣을 때는 `D:/data/campus.sqlite3`처럼 슬래시를 사용하세요. 키와 설정, CSV, DB와 WAL 파일은 Git에서 제외됩니다.
 
