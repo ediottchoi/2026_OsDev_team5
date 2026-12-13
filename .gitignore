@@ -1,4 +1,5 @@
 .env
+settings.local.json
 local.properties
 .gradle/
 build/
