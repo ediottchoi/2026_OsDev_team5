@@ -171,9 +171,9 @@ def shade_multiplier(shade_fraction, temp, cfg, factor=None):
     _, cool, warm, _ = cfg.get("comfort_thresholds", [0, 5, 28, 33])
     options = cfg.get("shade", {})
     if temp >= warm:
-        preference, strength, avoided = "shade", options.get("sun_factor", 2.0), 1 - shade_fraction
+        preference, strength, avoided = "shade", options.get("sun_factor", 1.2), 1 - shade_fraction
     elif temp <= cool:
-        preference, strength, avoided = "sun", options.get("shadow_factor", 1.5), shade_fraction
+        preference, strength, avoided = "sun", options.get("shadow_factor", 1.2), shade_fraction
     else:
         return 1.0, None
     strength = max(1.0, float(strength if factor is None else factor))
