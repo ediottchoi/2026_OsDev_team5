@@ -6,6 +6,8 @@
 (() => {
     // 서버 기본 쾌적 기준(comfort_thresholds [0, 5, 28, 33])과 같은 값입니다.
     const COLD_LIMIT = 0, COOL = 5, WARM = 28, HOT_LIMIT = 33;
+    // 서버가 그늘·햇볕을 따지기 시작하는 기온(server/shade.py의 hot_start_c, cold_start_c 기본값)과 같은 값입니다.
+    const SHADE_FROM = 20, SUN_BELOW = 15;
     const SENSOR_SOURCES = ['sensor_', 'neighbor_', 'scenario_sensor', 'scenario_neighbor'];
     const SOURCE_NAMES = {
         sensor_calibrated: '센서 실측', neighbor_calibrated: '근처 센서', asos: '기상청 기온',
@@ -48,8 +50,8 @@
                 tempWeight += meters;
                 s.min = s.min === null ? t : Math.min(s.min, t);
                 s.max = s.max === null ? t : Math.max(s.max, t);
-                if (t >= WARM) s.hotLength += meters;   // 서버가 그늘을 우선하는 기준(28℃ 이상)
-                if (t <= COOL) s.coldLength += meters;  // 햇볕을 우선하는 기준(5℃ 이하)
+                if (t > SHADE_FROM) s.hotLength += meters;  // 서버가 그늘을 우선하기 시작하는 기준(20℃ 초과)
+                if (t < SUN_BELOW) s.coldLength += meters;  // 햇볕을 우선하기 시작하는 기준(15℃ 미만)
             }
             if (seg.comfort_level in s.count) {
                 s.count[seg.comfort_level]++;
@@ -297,8 +299,8 @@
         if (data.route_mode !== 'shortest') {
             if (!shadeEnabled()) items.push("설정에서 '건물 그늘 반영'을 꺼 두어 그늘은 계산에서 뺐어요");
             else if (!serverShade) items.push('서버에서 건물 그늘 계산이 꺼져 있어(데모 모드 등) 그늘은 반영되지 않았어요');
-            else if (climate === 'hot') items.push(WARM + '℃ 이상인 구간에서는 그늘진 길을 우선했어요');
-            else if (climate === 'cold') items.push(COOL + '℃ 이하인 구간에서는 햇볕 드는 길을 우선했어요');
+            else if (climate === 'hot') items.push(SHADE_FROM + '℃가 넘는 구간에서는 그늘진 길을 우선했어요(더울수록 더 강하게)');
+            else if (climate === 'cold') items.push(SUN_BELOW + '℃ 아래인 구간에서는 햇볕 드는 길을 우선했어요(추울수록 더 강하게)');
         }
         const sources = Object.entries(recommended.sources).sort((a, b) => b[1] - a[1])
             .map(([key, n]) => (SOURCE_NAMES[key] || key) + ' ' + n + '구간');
