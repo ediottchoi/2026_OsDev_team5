@@ -1,0 +1,22 @@
+{
+  "sync": false,
+  "daily_operations": false,
+  "database": "data/demo-five-routes.sqlite3",
+  "scenario_csv": "data/scenarios.csv",
+  "scenario_eco2_thresholds": [
+    1000,
+    2000
+  ],
+  "neighbor_temperature_radius_m": 65,
+  "neighbor_eco2_radius_m": 65,
+  "demo_route": {
+    "start": {
+      "latitude": 36.6281621,
+      "longitude": 127.4600845
+    },
+    "destination": {
+      "latitude": 36.6277845,
+      "longitude": 127.4543968
+    }
+  }
+}
