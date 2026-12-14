@@ -214,7 +214,7 @@ async function reroute(nav, here) {
     try {
         const start = {latitude: here.lat, longitude: here.lng};
         const routeMode = nav.route.route_mode || (nav.route.route_type === 'shortest' ? 'shortest' : 'temperature');
-        const {data} = await api('routes/recommend', {start, destination: selected.destination, route_mode: routeMode});
+        const {data} = await api('routes/recommend', withShadeOption({start, destination: selected.destination, route_mode: routeMode}));
         if (window.navigation !== nav) return;
         const next = data.routes.find(r => r.route_type === nav.route.route_type) || data.routes[0];
         nav.route = next;
