@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 화면의 강조색(accent)과 같은 초록 -->
+    <color name="ic_launcher_background">#0F8A5F</color>
+</resources>
